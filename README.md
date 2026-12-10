@@ -259,13 +259,17 @@ Use root `.env` for backend runtime ports/origins and `frontend/react-app/.env` 
 ### Render
 
 1. Push this project to GitHub.
-2. Create a PHP web service.
-3. Set the publish directory to `public`.
-4. Set `ADMIN_USER` and either `ADMIN_PASS` or `ADMIN_PASS_HASH` in environment variables.
+2. Deploy the included Render Blueprint, which creates the Node.js web service.
+3. Provision a PostgreSQL database separately; the Blueprint does not create one.
+4. Configure `ADMIN_USER`, either `ADMIN_PASS` or `ADMIN_PASS_HASH`, `SITE_BASE_URL`, and `PORTFOLIO_DATABASE_URL`.
+5. Add optional email settings `CONTACT_NOTIFY_TO`, `CONTACT_NOTIFY_FROM`, and `RESEND_API_KEY` to enable queued notifications.
 
 ### Railway
 
 1. Push this project to GitHub.
 2. In Railway, create a new project from the repository.
-3. Use a PHP runtime setup (or Docker) with document root pointing to `public`.
-4. Add `ADMIN_USER` and either `ADMIN_PASS` or `ADMIN_PASS_HASH` in Railway settings.
+3. Deploy the Node.js runtime (or use Docker); `railway.json` starts `npm start`.
+4. Configure `NODE_ENV=production`, `ADMIN_USER`, either `ADMIN_PASS` or `ADMIN_PASS_HASH`, `ADMIN_SESSION_SECRET`, `SITE_BASE_URL`, and `PORTFOLIO_DATABASE_URL`.
+5. Add optional notification settings if you want contact messages forwarded by email.
+
+GitHub Pages serves only static files. It cannot run the PHP/Node APIs required for contact submission, admin authentication, or runtime-backed features. Its project sites also use a `/portfolio` URL prefix; verify paths and SEO metadata before treating it as the production URL.
