@@ -66,48 +66,23 @@ test("language toggle remains stable after rapid repeated clicks", async ({ page
   await expect(selector).toHaveText(LOCALE_LABELS.en);
 });
 
-test("language toggle is hidden during splash and visible after", async ({ page }) => {
+test("home splash reveals interactive controls promptly", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 900 });
   await page.goto("/index.html");
 
-  const immediateState = await page.evaluate(() => {
-    const splash = document.querySelector(".home-splash");
-    const lang = document.querySelector(".lang-toggle");
-    const splashStyle = getComputedStyle(splash);
-    const langStyle = getComputedStyle(lang);
-    return {
-      splashVisibility: splashStyle.visibility,
-      splashOpacity: splashStyle.opacity,
-      langVisibility: langStyle.visibility,
-      langOpacity: langStyle.opacity,
-      langPointerEvents: langStyle.pointerEvents
-    };
-  });
-
-  expect(immediateState.splashVisibility).toBe("visible");
-  expect(immediateState.langVisibility).toBe("hidden");
-  expect(immediateState.langPointerEvents).toBe("none");
-
-  await page.waitForTimeout(4300);
-
-  const afterSplashState = await page.evaluate(() => {
-    const lang = document.querySelector(".lang-toggle");
-    const langStyle = getComputedStyle(lang);
-    return {
-      langVisibility: langStyle.visibility,
-      langOpacity: langStyle.opacity,
-      langPointerEvents: langStyle.pointerEvents
-    };
-  });
-
-  expect(afterSplashState.langVisibility).toBe("visible");
-  expect(afterSplashState.langPointerEvents).toBe("auto");
+  const selector = page.locator(".lang-toggle__button");
+  await expect(selector).toBeVisible({ timeout: 1500 });
+  await selector.click();
+  await expect(selector).toHaveAttribute("aria-expanded", "true");
+  await expect.poll(() =>
+    page.evaluate(() => document.body.classList.contains("splash-complete"))
+  ).toBe(true);
 });
 
 test("desktop header keeps language visible while links stay hidden at rest", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 900 });
   await page.goto("/index.html");
-  await page.waitForTimeout(4300);
+  await expect(page.locator(".lang-toggle")).toBeVisible({ timeout: 1500 });
   await page.mouse.move(1000, 500);
 
   const restState = await page.evaluate(() => {

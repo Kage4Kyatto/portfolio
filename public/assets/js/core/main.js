@@ -16,7 +16,7 @@ const DEFAULT_EN_LOCALE = {
   menu_en: "EN",
   menu_nl: "NL"
 };
-const SPLASH_DURATION_MS = 3950;
+const SPLASH_DURATION_MS = 850;
 const TELEMETRY_DEDUPE_WINDOW_MS = 5000;
 const telemetryLastSent = new Map();
 const DEV_LIVE_RELOAD_MIN_GAP_MS = 800;
