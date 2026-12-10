@@ -40,6 +40,7 @@ test("GET /api/health returns service status", async () => {
   );
   assert.ok(response.headers["content-security-policy"]);
   assert.equal(response.headers["x-content-type-options"], "nosniff");
+  assert.match(response.headers["content-security-policy"], /connect-src 'self' https:\/\/api\.github\.com/);
 });
 
 test("GET /api/ready reports storage readiness", async () => {

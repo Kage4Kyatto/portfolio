@@ -181,7 +181,7 @@ const buildContentSecurityPolicy = () => {
     "font-src 'self' https://fonts.gstatic.com",
     "style-src 'self' https://fonts.googleapis.com",
     `script-src ${scriptSources}`,
-    "connect-src 'self'"
+    "connect-src 'self' https://api.github.com"
   ];
 
   if (IS_PRODUCTION) {

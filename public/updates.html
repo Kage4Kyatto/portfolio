@@ -38,11 +38,18 @@
     </header>
 
     <main class="container site-page">
-      <p class="eyebrow page-update-note">Updated December 10, 2026</p>
+      <p class="eyebrow page-update-note" data-i18n="updates_live_note">Latest commits refresh automatically.</p>
       <section class="page-panel reveal">
         <p class="eyebrow" data-i18n="updates_eyebrow">Recent Updates</p>
         <h1 data-i18n="updates_heading">What changed lately</h1>
         <p class="lead" data-i18n="updates_lead">A quick log of recent improvements across the portfolio.</p>
+      </section>
+
+      <section class="page-panel reveal" aria-labelledby="latest-commits-heading">
+        <h2 id="latest-commits-heading" data-i18n="updates_commits_heading">Latest commits</h2>
+        <p class="lead" data-i18n="updates_commits_lead">Automatically refreshed from the project repository.</p>
+        <div id="recent-commits" class="grid-3" aria-live="polite" aria-busy="true"></div>
+        <p id="recent-commits-status" role="status">Loading recent commits...</p>
       </section>
 
       <section class="grid-3" aria-label="Recent change log">
@@ -182,6 +189,7 @@
     </footer>
 
     <script defer src="/assets/js/core/main.js?v=20260703a"></script>
+    <script defer src="/assets/js/pages/updates.js?v=20261210a"></script>
   </body>
 </html>
 

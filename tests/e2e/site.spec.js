@@ -31,6 +31,19 @@ const selectLocale = async (page, locale) => {
   await page.locator(`.lang-toggle__option[data-locale="${locale}"]`).click();
 };
 
+const mockLatestCommits = (page, commits = []) => page.addInitScript((mockCommits) => {
+  const originalFetch = window.fetch.bind(window);
+  window.fetch = (input, options) => {
+    if (String(input).startsWith("https://api.github.com/repos/Kage4Kyatto/portfolio/commits")) {
+      return Promise.resolve(new Response(JSON.stringify(mockCommits), {
+        status: 200,
+        headers: { "content-type": "application/json" }
+      }));
+    }
+    return originalFetch(input, options);
+  };
+}, commits);
+
 test("home page loads and nav works", async ({ page }) => {
   await page.goto("/index.html");
   await expect(page).toHaveTitle(/Portfolio/i);
@@ -78,6 +91,7 @@ test("language toggle remains stable after rapid repeated clicks", async ({ page
 });
 
 test("updates page lists December changes and localizes the latest entry", async ({ page }) => {
+  await mockLatestCommits(page);
   await page.addInitScript(() => {
     localStorage.setItem("portfolio.locale", "en");
   });
@@ -90,6 +104,31 @@ test("updates page lists December changes and localizes the latest entry", async
   await expect(latestTitle).toHaveText("Pages load faster and interactions respond sooner");
   await selectLocale(page, "nl");
   await expect(latestTitle).toHaveText("Pagina's laden sneller en reageren vlotter");
+});
+
+test("updates page displays the latest commits from GitHub", async ({ page }) => {
+  await mockLatestCommits(page, [{
+    sha: "1234567890abcdef1234567890abcdef12345678",
+    commit: {
+      message: "Automatic commit feed test\n\nAdditional details",
+      author: { date: "2026-12-10T12:00:00Z" }
+    }
+  }]);
+  await page.addInitScript(() => {
+    localStorage.setItem("portfolio.locale", "en");
+  });
+
+  await page.goto("/updates.html");
+
+  const commitLink = page.locator("#recent-commits").getByRole("link", {
+    name: "Automatic commit feed test"
+  });
+  await expect(commitLink).toBeVisible();
+  await expect(commitLink).toHaveAttribute(
+    "href",
+    "https://github.com/Kage4Kyatto/portfolio/commit/1234567890abcdef1234567890abcdef12345678"
+  );
+  await expect(page.locator("#recent-commits time")).toHaveAttribute("datetime", "2026-12-10T12:00:00Z");
 });
 
 test("home splash reveals interactive controls promptly", async ({ page }) => {
@@ -156,6 +195,7 @@ test("contact form submits successfully", async ({ page }) => {
 });
 
 test("core public pages have no serious accessibility violations", async ({ page }) => {
+  await mockLatestCommits(page);
   for (const route of ACCESSIBILITY_ROUTES) {
     await page.goto(route);
     const results = await new AxeBuilder({ page })

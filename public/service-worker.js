@@ -17,6 +17,9 @@ const isLocaleRequest = (requestUrl) => requestUrl.pathname.startsWith("/assets/
 const isDynamicAssetRequest = (requestUrl) =>
   requestUrl.pathname.startsWith("/assets/js/") ||
   requestUrl.pathname.startsWith("/assets/css/");
+const isLiveCommitFeedRequest = (requestUrl) =>
+  requestUrl.origin === "https://api.github.com" &&
+  requestUrl.pathname === "/repos/Kage4Kyatto/portfolio/commits";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -41,7 +44,12 @@ self.addEventListener("fetch", (event) => {
 
   const requestUrl = new URL(event.request.url);
 
-  if (isLocaleRequest(requestUrl) || isDynamicAssetRequest(requestUrl) || event.request.mode === "navigate") {
+  if (
+    isLocaleRequest(requestUrl) ||
+    isDynamicAssetRequest(requestUrl) ||
+    isLiveCommitFeedRequest(requestUrl) ||
+    event.request.mode === "navigate"
+  ) {
     event.respondWith(
       fetch(event.request)
         .then((response) => {
