@@ -5,8 +5,48 @@
     <link>https://kage4kyatto.github.io/portfolio/blog/</link>
     <description>Build notes, testing lessons, and practical web development articles.</description>
     <language>en</language>
-    <lastBuildDate>Thu, 10 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 13:30:00 GMT</lastBuildDate>
     <atom:link href="https://kage4kyatto.github.io/portfolio/blog/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Sitemaps and RSS: Two Paths to New Content</title>
+      <link>https://kage4kyatto.github.io/portfolio/blog/sitemaps-and-rss-discovery/</link>
+      <guid isPermaLink="true">https://kage4kyatto.github.io/portfolio/blog/sitemaps-and-rss-discovery/</guid>
+      <pubDate>Thu, 10 Dec 2026 13:30:00 GMT</pubDate>
+      <category>Publishing</category>
+      <description>Understand how an XML sitemap helps crawlers discover pages while RSS lets people follow new posts on their own terms.</description>
+      <content:encoded><![CDATA[<h2 id="one-site-two-discovery-tools">One site, two discovery tools</h2>
+<p>An XML sitemap and an RSS feed can both describe new pages, but they serve different audiences. A sitemap gives search crawlers a structured list of canonical URLs to discover and revisit. It does not force a page into search results or guarantee a ranking.</p>
+<p>RSS is for people and feed readers. A subscriber can follow new posts without repeatedly checking the site or relying on a social platform to show an update.</p>
+<h2 id="keep-each-output-focused">Keep each output focused</h2>
+<p>A sitemap should list public, canonical pages that are meant to be discovered. Leave drafts and private routes out, use the correct site origin and base path, and update a page&#39;s last-modified date when its content actually changes.</p>
+<p>An RSS item should have a stable link, a useful title and summary, and a meaningful publication date. A feed can include the full article too, which lets readers choose whether to visit the site for every post.</p>
+<p>Neither file replaces ordinary navigation. Links from the blog index and between related articles help visitors move around the site and give crawlers additional paths to pages.</p>
+<h2 id="generate-both-from-the-same-publishing-data">Generate both from the same publishing data</h2>
+<p>For a static blog, manually maintaining article pages, a feed, and a sitemap invites drift. A small build step can use the same published-post list to generate each output. Validate that every published slug has a page, that each canonical URL uses the production base path, and that drafts appear in neither discovery file.</p>
+<p>This portfolio&#39;s build script generates article pages, the <a href="/blog/feed.xml">RSS feed</a>, and the <a href="/sitemap.xml">XML sitemap</a> from shared post metadata. The <a href="/blog/">blog index</a> remains the starting point for readers, while the two discovery files serve their separate purposes.</p>
+<h2 id="make-updates-predictable">Make updates predictable</h2>
+<p>After publishing, rebuild the static output and check the changed article, feed, and sitemap together. A test that compares sitemap routes with published posts can catch a missing page; a feed check can catch stale links or dates. That small verification step keeps discovery data aligned with what the site actually serves.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>Privacy-First Contact Forms: A Practical Checklist</title>
+      <link>https://kage4kyatto.github.io/portfolio/blog/privacy-first-contact-forms/</link>
+      <guid isPermaLink="true">https://kage4kyatto.github.io/portfolio/blog/privacy-first-contact-forms/</guid>
+      <pubDate>Thu, 10 Dec 2026 13:00:00 GMT</pubDate>
+      <category>Privacy</category>
+      <description>Collect only what you need, explain how messages are handled, and build safer form flows without making them hard to use.</description>
+      <content:encoded><![CDATA[<h2 id="start-by-collecting-less">Start by collecting less</h2>
+<p>A contact form should ask for the information needed to answer a message, not every detail that might someday be useful. A name, a reply address, a subject, and the message are often enough. Fewer fields make the form easier to complete and reduce the amount of personal information the site must handle.</p>
+<p>Be equally clear about optional fields. If a detail is not needed to respond, do not quietly make it mandatory.</p>
+<h2 id="explain-what-happens-after-submit">Explain what happens after submit</h2>
+<p>Tell visitors why the form asks for each field, where the message goes, and how long it may be kept. A privacy notice should describe the real setup, including any external service that may receive data. If messages have no automatic expiry, say so plainly and establish a review or deletion process.</p>
+<p>This portfolio&#39;s <a href="/privacy.html">privacy information</a> describes the message fields, storage, retention, and how to request a correction or removal. That information belongs near the form as well as in a standalone policy, so people can make an informed choice before submitting.</p>
+<h2 id="treat-browser-checks-as-helpful-not-protective">Treat browser checks as helpful, not protective</h2>
+<p>Browser-side validation can point out a missing field quickly, but a request can bypass the page. Validate required fields, formats, and length limits again on the server before storing anything. Sanitize values for the places they will later be displayed, and return a clear error when a submission cannot be accepted.</p>
+<p>Add separate safeguards for repeated requests. Rate limits can reduce bursts of automated submissions; idempotency keys can prevent an accidental retry from creating duplicate messages. Neither replaces validation, and both should fail in a way the visitor can understand.</p>
+<h2 id="keep-notifications-separate-from-storage">Keep notifications separate from storage</h2>
+<p>Sending an email alert is a different task from accepting and storing a message. Keeping notifications in a queue lets delivery retry without asking the visitor to submit the form again. If an email provider is used, disclose that conditional data sharing and do not send more than is necessary.</p>
+<p>Finally, confirm whether the message was received without promising that someone has already read it. A simple success state, a useful failure state, and a working <a href="/contact.html">contact form</a> complete a more trustworthy flow.</p>]]></content:encoded>
+    </item>
     <item>
       <title>How I Built This Portfolio to Stay in Sync</title>
       <link>https://kage4kyatto.github.io/portfolio/blog/how-i-built-this-portfolio/</link>

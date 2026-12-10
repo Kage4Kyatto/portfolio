@@ -14,7 +14,7 @@
     "featured": true,
     "readTimeMinutes": 5,
     "contentFile": "posts/how-i-built-this-portfolio.md",
-    "related": ["what-testing-taught-me", "making-contact-forms-reliable"],
+    "related": ["what-testing-taught-me", "sitemaps-and-rss-discovery"],
     "links": [
       {
         "label": "Portfolio source code",
@@ -37,7 +37,7 @@
     "featured": false,
     "readTimeMinutes": 5,
     "contentFile": "posts/what-testing-taught-me.md",
-    "related": ["how-i-built-this-portfolio", "making-contact-forms-reliable"],
+    "related": ["how-i-built-this-portfolio", "making-contact-forms-reliable", "privacy-first-contact-forms"],
     "links": [
       {
         "label": "Portfolio source code",
@@ -64,7 +64,7 @@
     "featured": false,
     "readTimeMinutes": 6,
     "contentFile": "posts/making-contact-forms-reliable.md",
-    "related": ["how-i-built-this-portfolio", "what-testing-taught-me"],
+    "related": ["how-i-built-this-portfolio", "what-testing-taught-me", "privacy-first-contact-forms"],
     "links": [
       {
         "label": "Contact page",
@@ -73,6 +73,60 @@
       {
         "label": "Portfolio source code",
         "url": "https://github.com/Kage4Kyatto/portfolio"
+      }
+    ]
+  },
+  {
+    "id": "privacy-first-contact-forms",
+    "slug": "privacy-first-contact-forms",
+    "title": "Privacy-First Contact Forms: A Practical Checklist",
+    "excerpt": "Collect only what you need, explain how messages are handled, and build safer form flows without making them hard to use.",
+    "description": "A practical checklist for building contact forms that respect privacy while still validating, protecting, and clearly handling submissions.",
+    "category": "Privacy",
+    "tags": ["privacy", "forms", "data-minimization", "trust"],
+    "author": "Soeraj Balak",
+    "published_date": "2026-12-10T13:00:00Z",
+    "updated_date": "2026-12-10T13:00:00Z",
+    "published": true,
+    "featured": false,
+    "readTimeMinutes": 5,
+    "contentFile": "posts/privacy-first-contact-forms.md",
+    "related": ["making-contact-forms-reliable", "how-i-built-this-portfolio"],
+    "links": [
+      {
+        "label": "Portfolio privacy information",
+        "url": "/privacy.html"
+      },
+      {
+        "label": "Contact page",
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "sitemaps-and-rss-discovery",
+    "slug": "sitemaps-and-rss-discovery",
+    "title": "Sitemaps and RSS: Two Paths to New Content",
+    "excerpt": "Understand how an XML sitemap helps crawlers discover pages while RSS lets people follow new posts on their own terms.",
+    "description": "A clear comparison of XML sitemaps and RSS feeds, with a checklist for keeping both accurate when publishing a static blog.",
+    "category": "Publishing",
+    "tags": ["sitemap", "rss", "publishing", "discoverability"],
+    "author": "Soeraj Balak",
+    "published_date": "2026-12-10T13:30:00Z",
+    "updated_date": "2026-12-10T13:30:00Z",
+    "published": true,
+    "featured": false,
+    "readTimeMinutes": 4,
+    "contentFile": "posts/sitemaps-and-rss-discovery.md",
+    "related": ["how-i-built-this-portfolio", "what-testing-taught-me"],
+    "links": [
+      {
+        "label": "Subscribe to the RSS feed",
+        "url": "/blog/feed.xml"
+      },
+      {
+        "label": "View the XML sitemap",
+        "url": "/sitemap.xml"
       }
     ]
   }

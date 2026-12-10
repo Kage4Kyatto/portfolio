@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sitemaps and RSS: Two Paths to New Content | Soeraj Balak</title>
+    <meta name="description" content="A clear comparison of XML sitemaps and RSS feeds, with a checklist for keeping both accurate when publishing a static blog." />
+    <meta name="author" content="Soeraj Balak" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="https://kage4kyatto.github.io/portfolio/blog/sitemaps-and-rss-discovery/" />
+    <meta property="og:title" content="Sitemaps and RSS: Two Paths to New Content | Soeraj Balak" />
+    <meta property="og:description" content="A clear comparison of XML sitemaps and RSS feeds, with a checklist for keeping both accurate when publishing a static blog." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://kage4kyatto.github.io/portfolio/blog/sitemaps-and-rss-discovery/" />
+    <meta property="og:image" content="/assets/img/og-image.svg" />
+    <meta property="article:published_time" content="2026-12-10T13:30:00.000Z" />
+    <meta property="article:author" content="Soeraj Balak" />
+    <link rel="alternate" type="application/rss+xml" title="Soeraj Balak - Web Development Blog" href="/blog/feed.xml" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/assets/css/styles.css?v=20261210c" />
+    <link rel="stylesheet" href="/assets/css/blog.css?v=20261210a" />
+    <meta name="last-updated" content="2026-12-10" />
+  </head>
+  <body class="blog-article-page">
+
+
+    <header class="site-header" data-shared-shell="header">
+      <div class="container nav-wrap">
+        <a class="logo" href="/index.html"><img src="/assets/img/kamon.svg" alt="Hojo Kamon" class="logo-icon" /></a>
+        <button class="menu-toggle" type="button">Menu</button>
+        <ul class="nav-links">
+          <li><a href="/index.html">Home</a></li>
+          <li><a href="/about.html">About</a></li>
+          <li><a href="/projects.html">Projects</a></li>
+          <li><a href="/services.html">Services</a></li>
+          <li><a href="/contact.html">Contact</a></li>
+          <li><a href="/blog/">Blog</a></li>
+          <li><a href="/admin.html">Admin</a></li>
+          <li><a href="/my-page">My Page</a></li>
+          <li>
+            <a
+              class="github-link"
+              href="https://github.com/Kage4Kyatto"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub Profile"
+              title="GitHub"
+            >
+              <svg class="github-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path
+                  fill="currentColor"
+                  d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.09.68-.22.68-.49 0-.24-.01-1.03-.01-1.87-2.78.62-3.37-1.2-3.37-1.2-.45-1.19-1.11-1.51-1.11-1.51-.9-.63.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.88 1.56 2.32 1.11 2.89.85.09-.66.35-1.11.63-1.36-2.22-.26-4.55-1.14-4.55-5.09 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.31.1-2.73 0 0 .84-.27 2.75 1.05A9.3 9.3 0 0 1 12 6.84c.85 0 1.71.12 2.52.36 1.91-1.32 2.75-1.05 2.75-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.63 1.03 2.75 0 3.96-2.33 4.83-4.56 5.08.36.32.68.93.68 1.88 0 1.36-.01 2.45-.01 2.78 0 .27.18.59.69.49A10.23 10.23 0 0 0 22 12.23C22 6.58 17.52 2 12 2z"
+                ></path>
+              </svg>
+            </a>
+          </li>
+          <li>
+            <a
+              class="github-link"
+              href="https://github.com/Kage4Kyatto"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub Repository Profile"
+              title="GitHub Repository Profile"
+            >
+              <svg class="github-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path
+                  fill="currentColor"
+                  d="M20.317 4.369A19.79 19.79 0 0 0 15.4 2.8a.074.074 0 0 0-.079.037c-.213.375-.45.864-.616 1.249a18.27 18.27 0 0 0-5.411 0 12.64 12.64 0 0 0-.624-1.249.077.077 0 0 0-.079-.037 19.74 19.74 0 0 0-4.916 1.568.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.056 19.9 19.9 0 0 0 6.03 3.05.077.077 0 0 0 .084-.028c.466-.637.882-1.308 1.24-2.014a.076.076 0 0 0-.042-.106 13.1 13.1 0 0 1-1.894-.907.077.077 0 0 1-.008-.128c.127-.095.255-.194.377-.295a.074.074 0 0 1 .077-.011c3.927 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.123.102.25.201.378.296a.077.077 0 0 1-.006.128 12.46 12.46 0 0 1-1.896.906.076.076 0 0 0-.041.107c.36.705.776 1.376 1.239 2.013a.076.076 0 0 0 .084.028 19.88 19.88 0 0 0 6.032-3.05.077.077 0 0 0 .031-.055c.5-5.177-.838-9.674-3.548-13.662a.061.061 0 0 0-.031-.028zM8.02 15.331c-1.182 0-2.156-1.085-2.156-2.419 0-1.334.955-2.419 2.156-2.419 1.21 0 2.174 1.094 2.155 2.419 0 1.334-.955 2.419-2.155 2.419zm7.974 0c-1.182 0-2.156-1.085-2.156-2.419 0-1.334.955-2.419 2.156-2.419 1.21 0 2.174 1.094 2.155 2.419 0 1.334-.945 2.419-2.155 2.419z"
+                ></path>
+              </svg>
+            </a>
+          </li>
+          <li>
+            <a
+              class="github-link guns-link"
+              href="https://guns.lol/shadow4cat"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="guns.lol"
+              title="guns.lol"
+            >
+              GL
+            </a>
+          </li>
+        </ul>
+      </div>
+    </header>
+
+    <main id="main-content" class="container site-page">
+      <p class="eyebrow page-update-note">Updated December 10, 2026</p>
+      <nav class="blog-breadcrumbs" aria-label="Breadcrumb">
+        <a href="/" data-i18n="blog_home">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/blog/" data-i18n="blog_breadcrumb">Blog</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Sitemaps and RSS: Two Paths to New Content</span>
+      </nav>
+
+      <article class="blog-article" itemscope itemtype="https://schema.org/BlogPosting">
+        <header class="blog-article-header">
+          <p class="blog-category" itemprop="articleSection">Publishing</p>
+          <h1 itemprop="headline">Sitemaps and RSS: Two Paths to New Content</h1>
+          <p class="blog-article-meta">
+            <span data-i18n="blog_author_by">By</span>
+            <span itemprop="author">Soeraj Balak</span>
+            <span aria-hidden="true">·</span>
+            <time datetime="2026-12-10T13:30:00.000Z" itemprop="datePublished">December 10, 2026</time>
+            <span aria-hidden="true">·</span>
+            <span>4 <span data-i18n="blog_read_time">min read</span></span>
+          </p>
+          <p class="lead" itemprop="description">Understand how an XML sitemap helps crawlers discover pages while RSS lets people follow new posts on their own terms.</p>
+          <a class="btn secondary" href="/blog/" data-i18n="blog_back">Back to blog</a>
+        </header>
+
+        <div class="blog-article-grid">
+<nav class="blog-toc" aria-labelledby="blog-toc-heading">
+            <h2 id="blog-toc-heading" data-i18n="blog_toc_title">In this article</h2>
+            <ol><li class="toc-level-2"><a href="#one-site-two-discovery-tools">One site, two discovery tools</a></li><li class="toc-level-2"><a href="#keep-each-output-focused">Keep each output focused</a></li><li class="toc-level-2"><a href="#generate-both-from-the-same-publishing-data">Generate both from the same publishing data</a></li><li class="toc-level-2"><a href="#make-updates-predictable">Make updates predictable</a></li></ol>
+          </nav>
+          <div class="blog-article-content" itemprop="articleBody">
+            <h2 id="one-site-two-discovery-tools">One site, two discovery tools</h2>
+<p>An XML sitemap and an RSS feed can both describe new pages, but they serve different audiences. A sitemap gives search crawlers a structured list of canonical URLs to discover and revisit. It does not force a page into search results or guarantee a ranking.</p>
+<p>RSS is for people and feed readers. A subscriber can follow new posts without repeatedly checking the site or relying on a social platform to show an update.</p>
+<h2 id="keep-each-output-focused">Keep each output focused</h2>
+<p>A sitemap should list public, canonical pages that are meant to be discovered. Leave drafts and private routes out, use the correct site origin and base path, and update a page&#39;s last-modified date when its content actually changes.</p>
+<p>An RSS item should have a stable link, a useful title and summary, and a meaningful publication date. A feed can include the full article too, which lets readers choose whether to visit the site for every post.</p>
+<p>Neither file replaces ordinary navigation. Links from the blog index and between related articles help visitors move around the site and give crawlers additional paths to pages.</p>
+<h2 id="generate-both-from-the-same-publishing-data">Generate both from the same publishing data</h2>
+<p>For a static blog, manually maintaining article pages, a feed, and a sitemap invites drift. A small build step can use the same published-post list to generate each output. Validate that every published slug has a page, that each canonical URL uses the production base path, and that drafts appear in neither discovery file.</p>
+<p>This portfolio&#39;s build script generates article pages, the <a href="/blog/feed.xml">RSS feed</a>, and the <a href="/sitemap.xml">XML sitemap</a> from shared post metadata. The <a href="/blog/">blog index</a> remains the starting point for readers, while the two discovery files serve their separate purposes.</p>
+<h2 id="make-updates-predictable">Make updates predictable</h2>
+<p>After publishing, rebuild the static output and check the changed article, feed, and sitemap together. A test that compares sitemap routes with published posts can catch a missing page; a feed check can catch stale links or dates. That small verification step keeps discovery data aligned with what the site actually serves.</p>
+          </div>
+        </div>
+
+<section class="blog-article-resources" aria-labelledby="blog-resources-heading">
+            <h2 id="blog-resources-heading" data-i18n="blog_resources_title">Project links</h2>
+            <ul class="blog-resource-links"><li><a class="btn secondary" href="/blog/feed.xml">Subscribe to the RSS feed</a></li><li><a class="btn secondary" href="/sitemap.xml">View the XML sitemap</a></li></ul>
+          </section>
+      </article>
+
+      <section class="blog-related" aria-labelledby="blog-related-heading">
+        <h2 id="blog-related-heading" data-i18n="blog_related_title">Related articles</h2>
+        <div class="blog-related-grid">
+<article class="blog-related-card">
+      <p class="blog-category">Build Notes</p>
+      <h3><a href="/blog/how-i-built-this-portfolio/">How I Built This Portfolio to Stay in Sync</a></h3>
+      <p>A look at the shared site shell, live GitHub updates, and small automation choices that keep this portfolio consistent.</p>
+    </article>
+<article class="blog-related-card">
+      <p class="blog-category">Testing</p>
+      <h3><a href="/blog/what-testing-taught-me/">What Testing Taught Me About Building for the Web</a></h3>
+      <p>Why I test real user journeys, keep API checks focused, and use predictable data to catch regressions.</p>
+    </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer" data-shared-shell="footer">
+      <div class="container footer-stack">
+        <div class="footer-grid">
+          <section class="footer-block">
+            <h4 class="footer-title" data-i18n="footer_personal_title">Personal Touch</h4>
+            <p class="footer-text" data-i18n="footer_personal_text">"Small steps every day still move you forward." Current vibe: focused, calm, and building.</p>
+          </section>
+          <section class="footer-block">
+            <h4 class="footer-title" data-i18n="footer_metadata_title">Site Stack</h4>
+            <p class="footer-text" data-i18n="footer_metadata_text">HTML, CSS, JavaScript, Node.js, React, TypeScript, PHP, and PostgreSQL.</p>
+          </section>
+          <section class="footer-block">
+            <h4 class="footer-title" data-i18n="footer_updates_title">Recent Updates</h4>
+            <ul class="footer-links">
+              <li><a href="/updates.html" data-i18n="footer_updates_link1">See Recent Changes</a></li>
+              <li><a href="/projects.html" data-i18n="footer_updates_link2">View Public Repositories</a></li>
+            </ul>
+          </section>
+          <section class="footer-block">
+            <h4 class="footer-title" data-i18n="footer_legal_title">Privacy &amp; Transparency</h4>
+            <ul class="footer-links">
+              <li><a href="/privacy.html" data-i18n="footer_legal_privacy">Privacy Information</a></li>
+              <li><a href="https://github.com/Kage4Kyatto/portfolio" target="_blank" rel="noopener noreferrer" data-i18n="footer_legal_source">Source Code</a></li>
+              <li><a href="/sitemap.xml" data-i18n="footer_legal_sitemap">Sitemap</a></li>
+            </ul>
+          </section>
+        </div>
+        <p class="footer-meta">Copyright <span id="year"></span> Soeraj Balak. All rights reserved. <span id="build-version"></span> <span id="build-commit"></span></p>
+      </div>
+    </footer>
+
+
+
+
+    <script defer src="/assets/js/core/main.js?v=20261210d"></script>
+  </body>
+</html>

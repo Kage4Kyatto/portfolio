@@ -175,6 +175,8 @@ test("GET /sitemap.xml contains lastmod tags", async () => {
     "/privacy.html",
     "/project-portfolio-platform.html",
     "/project-testing-assignment.html",
+    "/blog/sitemaps-and-rss-discovery/",
+    "/blog/privacy-first-contact-forms/",
     "/blog/how-i-built-this-portfolio/",
     "/blog/what-testing-taught-me/",
     "/blog/making-contact-forms-reliable/"
@@ -222,10 +224,10 @@ test("GET /api/blog/posts lists published articles and returns their Markdown co
 
   assert.equal(listResponse.status, 200);
   assert.equal(listResponse.body.success, true);
-  assert.equal(listResponse.body.total, 3);
-  assert.equal(listResponse.body.posts[0].slug, "how-i-built-this-portfolio");
-  assert.equal(listResponse.body.posts[0].featured, true);
-  assert.equal("contentFile" in listResponse.body.posts[0], false);
+  assert.equal(listResponse.body.total, 5);
+  const featuredPost = listResponse.body.posts.find((post) => post.featured === true);
+  assert.equal(featuredPost.slug, "how-i-built-this-portfolio");
+  assert.equal("contentFile" in featuredPost, false);
 
   const postResponse = await request(app).get("/api/blog/posts/making-contact-forms-reliable");
   assert.equal(postResponse.status, 200);

@@ -22,6 +22,8 @@ const ACCESSIBILITY_ROUTES = [
   "/privacy.html",
   "/blog/",
   "/blog/how-i-built-this-portfolio/",
+  "/blog/privacy-first-contact-forms/",
+  "/blog/sitemaps-and-rss-discovery/",
   "/project-portfolio-platform.html",
   "/project-testing-assignment.html"
 ];
@@ -252,7 +254,7 @@ test("blog index supports featured articles, search, and category filters", asyn
   await page.goto("/blog/");
 
   await expect(page.getByRole("heading", { name: "How I Built This Portfolio to Stay in Sync" })).toBeVisible();
-  await expect(page.locator(".blog-post-card")).toHaveCount(2);
+  await expect(page.locator(".blog-post-card")).toHaveCount(4);
   await expect(page.getByRole("link", { name: /subscribe via rss/i })).toHaveAttribute("href", "/blog/feed.xml");
 
   await page.getByRole("searchbox", { name: "Search articles" }).fill("idempotency");
@@ -263,6 +265,9 @@ test("blog index supports featured articles, search, and category filters", asyn
   await page.getByLabel("Category").selectOption("Testing");
   await expect(page.locator(".blog-post-card")).toHaveCount(1);
   await expect(page.getByRole("link", { name: "What Testing Taught Me About Building for the Web" })).toBeVisible();
+
+  await page.getByLabel("Category").selectOption("Publishing");
+  await expect(page.getByRole("link", { name: "Sitemaps and RSS: Two Paths to New Content" })).toBeVisible();
 });
 
 test("blog articles have readable pages, a table of contents, and related links", async ({ page }) => {
