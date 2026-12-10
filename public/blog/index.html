@@ -18,8 +18,10 @@
     <meta name="twitter:description" content="Web development tutorials and best practices." />
     <meta name="twitter:image" content="/assets/img/og-image.svg" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title="Soeraj Balak - Web Development Blog" href="/blog/feed.xml" />
     <link rel="preload" href="/assets/css/styles.css?v=20261210c" as="style" />
     <link rel="stylesheet" href="/assets/css/styles.css?v=20261210c" />
+    <link rel="stylesheet" href="/assets/css/blog.css?v=20261210a" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -123,20 +125,37 @@
       </div>
     </header>
 
-    <main class="container site-page blog-page">
+    <main id="main-content" class="container site-page blog-page">
       <p class="eyebrow page-update-note">Updated December 10, 2026</p>
       <section class="page-panel reveal">
         <img src="/assets/img/blog-icon.svg" alt="Blog" class="page-icon" width="100" height="100" loading="lazy" decoding="async"/>
-        <p class="eyebrow">Tutorials & Insights</p>
-        <h1>Web Development Blog</h1>
-        <p class="lead">Articles, tutorials, and guides on web development best practices, JavaScript, CSS, and building full-stack applications.</p>
+        <p class="eyebrow" data-i18n="blog_eyebrow">Tutorials &amp; Insights</p>
+        <h1 data-i18n="blog_heading">Web Development Blog</h1>
+        <p class="lead" data-i18n="blog_lead">Project notes, testing lessons, and practical guides from building this portfolio.</p>
       </section>
 
-      <section class="two-col">
-        <article class="card blog-posts" id="blog-posts">
-          <div class="skeleton blog-loading-skeleton"></div>
-          <p class="blog-loading-note">Loading articles...</p>
-        </article>
+      <h2 class="section-title" data-i18n="blog_articles_heading">Latest articles</h2>
+      <section id="blog-featured" class="blog-featured" aria-label="Featured article" hidden></section>
+
+      <section class="blog-controls" aria-label="Article filters">
+        <div class="blog-search-field">
+          <label for="blog-search" data-i18n="blog_search_label">Search articles</label>
+          <input id="blog-search" type="search" autocomplete="off" data-i18n-placeholder="blog_search_placeholder" placeholder="Search by title, topic, or tag" />
+        </div>
+        <div class="blog-category-field">
+          <label for="blog-category" data-i18n="blog_category_label">Category</label>
+          <select id="blog-category">
+            <option value="" data-i18n="blog_category_all">All categories</option>
+          </select>
+        </div>
+        <a class="btn secondary blog-feed-link" href="/blog/feed.xml" data-i18n="blog_feed_link">Subscribe via RSS</a>
+      </section>
+
+      <p id="blog-results-summary" class="blog-results-summary" aria-live="polite"></p>
+      <section id="blog-posts" class="blog-post-grid" aria-label="Articles">
+        <div class="blog-state">
+          <p class="blog-state-text" data-i18n="blog_loading">Loading articles...</p>
+        </div>
       </section>
     </main>
 
@@ -148,8 +167,8 @@
             <p class="footer-text" data-i18n="footer_personal_text">"Small steps every day still move you forward." Current vibe: focused, calm, and building.</p>
           </section>
           <section class="footer-block">
-            <h4 class="footer-title" data-i18n="footer_metadata_title">Build Metadata</h4>
-            <p class="footer-text" data-i18n="footer_metadata_text">Version v2.7.0<br />Built with HTML, CSS, JavaScript, Node.js, and PHP.</p>
+            <h4 class="footer-title" data-i18n="footer_metadata_title">Site Stack</h4>
+            <p class="footer-text" data-i18n="footer_metadata_text">HTML, CSS, JavaScript, Node.js, React, TypeScript, PHP, and PostgreSQL.</p>
           </section>
           <section class="footer-block">
             <h4 class="footer-title" data-i18n="footer_updates_title">Recent Updates</h4>

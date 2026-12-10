@@ -36,7 +36,11 @@ test("all public pages use the canonical shared header and footer", () => {
   for (const pagePath of pages) {
     const html = fs.readFileSync(pagePath, "utf8");
     for (const [tagName, template] of Object.entries(templates)) {
-      const matches = html.match(new RegExp(`<${tagName}\\b[\\s\\S]*?<\\/${tagName}>`, "gi")) || [];
+      const className = `site-${tagName}`;
+      const matches = html.match(new RegExp(
+        `<${tagName}\\b(?=[^>]*\\bclass=["'][^"']*\\b${className}\\b[^"']*["'])[^>]*>[\\s\\S]*?<\\/${tagName}>`,
+        "gi"
+      )) || [];
       assert.equal(matches.length, 1, `${path.relative(publicDirectory, pagePath)} should have one ${tagName}`);
       assert.equal(removeBaseIndent(matches[0]), template, `${path.relative(publicDirectory, pagePath)} ${tagName} drifted`);
     }

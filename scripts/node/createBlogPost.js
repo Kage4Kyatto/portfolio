@@ -1,106 +1,112 @@
-﻿#!/usr/bin/env node
-// Updated 2026-07-07
+#!/usr/bin/env node
 
-const fs = require("fs");
-const path = require("path");
-const crypto = require("crypto");
+const fs = require("node:fs/promises");
+const path = require("node:path");
+const crypto = require("node:crypto");
+const { readBlogPosts } = require("../../backend/node/services/blogPosts");
 
-const BLOG_DIR = path.join(__dirname, "../../public/blog");
-const BLOG_DATA_FILE = path.join(BLOG_DIR, "blog-posts.json");
+const ROOT_DIRECTORY = path.resolve(__dirname, "../..");
+const BLOG_DIRECTORY = path.join(ROOT_DIRECTORY, "public", "blog");
+const BLOG_DATA_FILE = path.join(BLOG_DIRECTORY, "blog-posts.json");
+const BLOG_CONTENT_DIRECTORY = path.join(BLOG_DIRECTORY, "posts");
 
-const slugify = (text) => {
-  return text
-    .toLowerCase()
-    .trim()
-    .replace(/[^\w\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-");
-};
+const slugify = (text) => text
+  .normalize("NFKD")
+  .replace(/[\u0300-\u036f]/g, "")
+  .toLowerCase()
+  .trim()
+  .replace(/[^a-z0-9\s-]/g, "")
+  .replace(/\s+/g, "-")
+  .replace(/-+/g, "-")
+  .replace(/^-|-$/g, "");
 
-const readBlogPosts = () => {
-  try {
-    if (!fs.existsSync(BLOG_DATA_FILE)) {
-      return [];
-    }
-    const data = fs.readFileSync(BLOG_DATA_FILE, "utf-8");
-    return JSON.parse(data);
-  } catch (error) {
-    console.error("Error reading blog posts:", error);
-    return [];
-  }
-};
-
-const writeBlogPosts = (posts) => {
-  try {
-    if (!fs.existsSync(BLOG_DIR)) {
-      fs.mkdirSync(BLOG_DIR, { recursive: true });
-    }
-    fs.writeFileSync(BLOG_DATA_FILE, JSON.stringify(posts, null, 2));
-    return true;
-  } catch (error) {
-    console.error("Error writing blog posts:", error);
-    return false;
-  }
-};
-
-const createBlogPost = (args) => {
-  if (args.length < 2) {
-    console.error("Usage: npm run blog:new -- --title 'Post Title' --excerpt 'Brief excerpt' [--category 'Category']");
-    process.exit(1);
-  }
-
+const parseOptions = (args) => {
   const options = {};
-  for (let i = 0; i < args.length; i++) {
-    if (args[i].startsWith("--")) {
-      const key = args[i].slice(2);
-      const value = args[i + 1];
-      if (!value || value.startsWith("--")) {
-        console.error(`Missing value for ${args[i]}`);
-        process.exit(1);
-      }
-      options[key] = value;
-      i++;
+  for (let index = 0; index < args.length; index += 1) {
+    if (!args[index].startsWith("--")) {
+      continue;
     }
-  }
 
-  const { title, excerpt, category } = options;
+    const key = args[index].slice(2);
+    const value = args[index + 1];
+    if (!value || value.startsWith("--")) {
+      throw new Error(`Missing value for ${args[index]}`);
+    }
+    options[key] = value;
+    index += 1;
+  }
+  return options;
+};
+
+const createBlogPost = async (args) => {
+  const options = parseOptions(args);
+  const title = String(options.title || "").trim();
+  const excerpt = String(options.excerpt || "").trim();
+  const category = String(options.category || "General").trim();
 
   if (!title || !excerpt) {
-    console.error("Required: --title and --excerpt");
-    process.exit(1);
+    throw new Error('Usage: npm run blog:new -- --title "Post title" --excerpt "Short summary" [--category "Build Notes"] [--tags "html,testing"]');
   }
 
-  const posts = readBlogPosts();
   const slug = slugify(title);
-
-  if (posts.some(p => p.slug === slug)) {
-    console.error(`Blog post with slug '${slug}' already exists`);
-    process.exit(1);
+  if (!slug) {
+    throw new Error("The title must contain letters or numbers so it can form a URL slug.");
   }
 
-  const newPost = {
+  const posts = await readBlogPosts();
+  if (posts.some((post) => post.slug === slug)) {
+    throw new Error(`A blog post with slug "${slug}" already exists.`);
+  }
+
+  await fs.mkdir(BLOG_CONTENT_DIRECTORY, { recursive: true });
+  const contentPath = path.join(BLOG_CONTENT_DIRECTORY, `${slug}.md`);
+  try {
+    await fs.access(contentPath);
+    throw new Error(`A Markdown file already exists for "${slug}".`);
+  } catch (error) {
+    if (error.code !== "ENOENT") {
+      throw error;
+    }
+  }
+
+  const now = new Date().toISOString();
+  const post = {
     id: crypto.randomUUID(),
     slug,
     title,
     excerpt,
-    category: category || "General",
-    published_date: new Date().toISOString(),
+    description: excerpt,
+    category,
+    tags: String(options.tags || "")
+      .split(",")
+      .map((tag) => tag.trim())
+      .filter(Boolean),
+    author: "Soeraj Balak",
+    published_date: now,
+    updated_date: now,
     published: false,
-    content: `# ${title}\n\n${excerpt}\n\n## Your Content Here\n\nThis is a template. Edit the blog post HTML file to add your full content.`
+    featured: false,
+    readTimeMinutes: 1,
+    contentFile: `posts/${slug}.md`,
+    related: [],
+    links: []
   };
+  const markdown = `## Overview\n\n${excerpt}\n\n## What I built\n\nWrite the main points of the article here.\n\n## What I learned\n\nAdd a practical takeaway for readers.\n`;
 
-  posts.push(newPost);
-
-  if (!writeBlogPosts(posts)) {
-    console.error("Failed to create blog post");
-    process.exit(1);
+  await fs.writeFile(contentPath, markdown, "utf8");
+  try {
+    await fs.writeFile(BLOG_DATA_FILE, JSON.stringify([...posts, post], null, 2), "utf8");
+  } catch (error) {
+    await fs.unlink(contentPath);
+    throw error;
   }
 
-  console.log(`✓ Blog post created: ${slug}`);
-  console.log(`  ID: ${newPost.id}`);
-  console.log(`  Status: Draft (set published: true in blog-posts.json to publish)`);
-  console.log(`\nCreate /public/blog/${slug}/index.html for full post content`);
+  console.log(`Created draft: ${slug}`);
+  console.log(`  Content: public/blog/${post.contentFile}`);
+  console.log("  To publish: set published to true in public/blog/blog-posts.json, then run npm run blog:build.");
 };
 
-createBlogPost(process.argv.slice(2));
-
+createBlogPost(process.argv.slice(2)).catch((error) => {
+  console.error(error.message);
+  process.exitCode = 1;
+});

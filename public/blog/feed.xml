@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Soeraj Balak - Web Development Blog</title>
+    <link>https://kage4kyatto.github.io/portfolio/blog/</link>
+    <description>Build notes, testing lessons, and practical web development articles.</description>
+    <language>en</language>
+    <lastBuildDate>Thu, 10 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <atom:link href="https://kage4kyatto.github.io/portfolio/blog/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>How I Built This Portfolio to Stay in Sync</title>
+      <link>https://kage4kyatto.github.io/portfolio/blog/how-i-built-this-portfolio/</link>
+      <guid isPermaLink="true">https://kage4kyatto.github.io/portfolio/blog/how-i-built-this-portfolio/</guid>
+      <pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate>
+      <category>Build Notes</category>
+      <description>A look at the shared site shell, live GitHub updates, and small automation choices that keep this portfolio consistent.</description>
+      <content:encoded><![CDATA[<h2 id="start-with-a-consistent-foundation">Start with a consistent foundation</h2>
+<p>A portfolio tends to grow one page at a time. If every page carries its own copy of the header and footer, small design changes quickly become repetitive work. I keep those shared pieces in canonical templates and use a script to synchronize them across the public pages. That gives the site one source for navigation and footer content, plus a check that catches pages that drift out of sync.</p>
+<p>The pages themselves stay lightweight: HTML for structure, CSS for presentation, and JavaScript for features that benefit from it. The Node.js server handles the API-backed parts of the site. This keeps the portfolio readable as a website while still letting it demonstrate full-stack work.</p>
+<h2 id="let-commit-history-keep-the-site-current">Let commit history keep the site current</h2>
+<p>The Updates page reads recent public commits from GitHub. The same feed can supply the latest change date shown across the site, so a normal push updates the visible date without editing every page by hand. A small browser cache avoids repeated requests, and the Updates page refreshes the feed when it is revisited.</p>
+<p>The idea is not to make every piece of content automatic. Project descriptions and articles still need a human decision. Automation is most useful for facts that already exist elsewhere, such as the repository&#39;s commit history.</p>
+<pre><code class="language-js">const response = await fetch(commitsUrl, {
+  headers: { Accept: &quot;application/vnd.github+json&quot; },
+  cache: &quot;no-cache&quot;
+});
+
+if (!response.ok) {
+  throw new Error(`GitHub returned HTTP ${response.status}`);
+}</code></pre>
+<h2 id="keep-the-workflow-checkable">Keep the workflow checkable</h2>
+<p>Scripts handle repeatable work, while tests check that the result still behaves as expected. For example, the shared-shell check compares every page with the canonical templates, and browser tests cover visitor-facing navigation and updates.</p>
+<p>That division has made maintenance calmer: automation does the repetitive synchronization, and tests make regressions visible before they reach the site.</p>
+<h2 id="what-i-would-improve-next">What I would improve next</h2>
+<p>The next step is to keep improving the content itself: explain why a feature exists, show the trade-offs, and link each write-up to the project or code that inspired it.</p>
+<p>You can browse the <a href="https://github.com/Kage4Kyatto/portfolio">portfolio source code</a> or return to the <a href="/projects.html">projects page</a>.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>What Testing Taught Me About Building for the Web</title>
+      <link>https://kage4kyatto.github.io/portfolio/blog/what-testing-taught-me/</link>
+      <guid isPermaLink="true">https://kage4kyatto.github.io/portfolio/blog/what-testing-taught-me/</guid>
+      <pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate>
+      <category>Testing</category>
+      <description>Why I test real user journeys, keep API checks focused, and use predictable data to catch regressions.</description>
+      <content:encoded><![CDATA[<h2 id="test-the-action-a-visitor-takes">Test the action a visitor takes</h2>
+<p>It is easy for a test to pass while the page is still confusing or broken for a person. I try to test the visible result of an action: after clicking a project, can I get back to the list? After submitting a contact form, does the page show a clear result? Does the selected language actually change the text?</p>
+<p>Browser tests are useful for these paths because they exercise the page as a visitor sees it. The test can check accessible names and links rather than relying only on internal implementation details.</p>
+<pre><code class="language-js">await page.goto(&quot;/projects.html&quot;);
+await page.getByRole(&quot;link&quot;, { name: /project details/i }).first().click();
+await expect(page.getByRole(&quot;link&quot;, { name: /back to projects/i })).toBeVisible();</code></pre>
+<h2 id="keep-test-data-predictable">Keep test data predictable</h2>
+<p>Some parts of this portfolio use live services, such as GitHub&#39;s public commit API. Tests should not fail just because that service is slow or its latest commit changed. I intercept the request in browser tests and supply a small, known response. That makes the expected result repeatable.</p>
+<p>For server behavior, Node&#39;s test runner and Supertest exercise the API directly. Those tests are a good fit for checking validation, response codes, rate limits, and stored results without opening a browser.</p>
+<h2 id="choose-the-smallest-useful-test">Choose the smallest useful test</h2>
+<p>A focused test is easier to understand and faster to run. I use a unit test for a small helper, an API integration test for a route contract, and a browser test when the behavior crosses the page and its interactions.</p>
+<p>The important part is matching the test to the risk. A link destination can be asserted directly; a full end-to-end run is more useful for language switching, navigation, or a form journey.</p>
+<h2 id="turn-failures-into-feedback">Turn failures into feedback</h2>
+<p>When a test fails, I want the failure to say what a visitor would notice. An assertion like “the Back to Projects link is visible” tells me more than a generic check that the page loaded. Over time, that makes the suite a practical checklist for keeping the portfolio usable.</p>
+<p>The site source and test examples are in the <a href="https://github.com/Kage4Kyatto/portfolio">portfolio repository</a>. I also keep a separate <a href="https://github.com/Kage4Kyatto/testing">testing project</a> for practicing test workflows.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>Making a Contact Form More Reliable</title>
+      <link>https://kage4kyatto.github.io/portfolio/blog/making-contact-forms-reliable/</link>
+      <guid isPermaLink="true">https://kage4kyatto.github.io/portfolio/blog/making-contact-forms-reliable/</guid>
+      <pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate>
+      <category>Backend</category>
+      <description>A practical tour of validation, server-side checks, rate limits, idempotency, and queued notifications.</description>
+      <content:encoded><![CDATA[<h2 id="validate-in-the-browser-and-on-the-server">Validate in the browser and on the server</h2>
+<p>Browser validation helps someone correct a missing or malformed field before submitting. It is not a security boundary: requests can be sent without using the page at all. The server therefore checks required fields, validates the email format, sanitizes text, and applies length limits before storing a message.</p>
+<p>The contact form asks for a name, email address, subject, and message. Keeping the fields focused makes it easier to understand what is needed and easier to explain how the submission is used.</p>
+<h2 id="make-retries-safe">Make retries safe</h2>
+<p>Network errors can make it unclear whether a submission arrived. The form sends an idempotency key with the request so a retry of the same submission can be recognized instead of creating a duplicate. The server also rejects a reused key when the payload is different.</p>
+<pre><code class="language-js">const response = await fetch(&quot;/api/contact&quot;, {
+  method: &quot;POST&quot;,
+  headers: {
+    &quot;Content-Type&quot;: &quot;application/json&quot;,
+    &quot;X-Idempotency-Key&quot;: idempotencyKey
+  },
+  body: JSON.stringify(payload)
+});</code></pre>
+<h2 id="add-limits-and-keep-notifications-separate">Add limits and keep notifications separate</h2>
+<p>Rate limiting reduces repeated automated submissions. It does not replace validation, but it adds a separate control for bursts of requests.</p>
+<p>After a valid message is stored, notification delivery is handled through a queue. When email notifications are configured, the worker can retry delivery without making the visitor wait for the email provider. If notifications are not configured, the message still has its stored record and the site reports delivery health separately.</p>
+<h2 id="make-the-result-clear">Make the result clear</h2>
+<p>A reliable form should tell the visitor whether the message was accepted or whether they need to try again. On the backend, integration tests check validation and stored submissions; browser tests can check the visible success and error states.</p>
+<p>The live form is on the <a href="/contact.html">contact page</a>, and the implementation is available in the <a href="https://github.com/Kage4Kyatto/portfolio">portfolio repository</a>.</p>]]></content:encoded>
+    </item>
+  </channel>
+</rss>

@@ -48,6 +48,7 @@
     "migrate:db": "node scripts/node/migrateDb.js",
     "setup": "node scripts/node/setupDev.js",
     "blog:new": "node scripts/node/createBlogPost.js",
+    "blog:build": "node scripts/node/buildBlog.js",
     "docs": "swagger-jsdoc -d docs/swagger-config.js -o docs/swagger.json",
     "reset:contact-data": "node tools/resetContactData.js",
     "clean:contact-data": "git restore --worktree backend/php/data/messages.json backend/php/data/contact_rate_limits.json"

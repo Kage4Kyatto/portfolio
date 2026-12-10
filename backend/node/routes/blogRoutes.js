@@ -1,23 +1,17 @@
 ﻿// Updated 2026-07-07
 const express = require("express");
-const fs = require("fs");
-const path = require("path");
+const {
+  getPublishedBlogPosts,
+  readBlogPostContent
+} = require("../services/blogPosts");
 
 const router = express.Router();
-const BLOG_DIR = path.join(__dirname, "../../public/blog");
-const BLOG_DATA_FILE = path.join(BLOG_DIR, "blog-posts.json");
 
-const readBlogPosts = async () => {
-  try {
-    if (!fs.existsSync(BLOG_DATA_FILE)) {
-      return [];
-    }
-    const data = await fs.promises.readFile(BLOG_DATA_FILE, "utf-8");
-    return JSON.parse(data);
-  } catch (error) {
-    console.error("Error reading blog posts:", error);
-    return [];
-  }
+const toPublicBlogPost = (post) => {
+  const publicPost = { ...post };
+  delete publicPost.contentFile;
+  delete publicPost.content;
+  return publicPost;
 };
 
 /**
@@ -69,23 +63,19 @@ const readBlogPosts = async () => {
  */
 router.get("/posts", async (req, res) => {
   try {
-    const posts = await readBlogPosts();
+    const posts = await getPublishedBlogPosts();
     const parsedLimit = Number.parseInt(String(req.query.limit || "10"), 10);
     const parsedOffset = Number.parseInt(String(req.query.offset || "0"), 10);
     const limit = Math.min(Math.max(Number.isFinite(parsedLimit) ? parsedLimit : 10, 1), 50);
     const offset = Math.max(Number.isFinite(parsedOffset) ? parsedOffset : 0, 0);
 
-    const published = posts.filter(post => post.published === true);
-    const sorted = published.sort((a, b) => 
-      new Date(b.published_date) - new Date(a.published_date)
-    );
-
     res.status(200).json({
       success: true,
-      posts: sorted.slice(offset, offset + limit),
-      total: sorted.length
+      posts: posts.slice(offset, offset + limit).map(toPublicBlogPost),
+      total: posts.length
     });
-  } catch {
+  } catch (error) {
+    console.error("Failed to load published blog posts:", error);
     res.status(500).json({
       success: false,
       message: "Failed to load blog posts"
@@ -114,8 +104,8 @@ router.get("/posts", async (req, res) => {
  */
 router.get("/posts/:slug", async (req, res) => {
   try {
-    const posts = await readBlogPosts();
-    const post = posts.find(p => p.slug === req.params.slug && p.published === true);
+    const posts = await getPublishedBlogPosts();
+    const post = posts.find((publishedPost) => publishedPost.slug === req.params.slug);
 
     if (!post) {
       return res.status(404).json({
@@ -124,11 +114,16 @@ router.get("/posts/:slug", async (req, res) => {
       });
     }
 
+    const content = await readBlogPostContent(post);
     res.status(200).json({
       success: true,
-      post
+      post: {
+        ...toPublicBlogPost(post),
+        content
+      }
     });
-  } catch {
+  } catch (error) {
+    console.error("Failed to load blog post:", error);
     res.status(500).json({
       success: false,
       message: "Failed to load blog post"

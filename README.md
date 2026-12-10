@@ -64,6 +64,13 @@ A production-oriented portfolio platform with a public multi-page frontend, secu
 - All pages derive their visible update date and `last-updated` metadata from the newest public GitHub commit, cached in the browser for five minutes; the updates page also lists the five latest commits alongside its curated changelog.
 - The frontend retains PHP endpoint compatibility for PHP-based local testing.
 
+## Publishing Blog Posts
+
+- Create a draft with `npm run blog:new -- --title "Post title" --excerpt "Short summary" --category "Build Notes"`.
+- Edit its Markdown file under `public/blog/posts/` and set `published` to `true` in `public/blog/blog-posts.json` when it is ready.
+- Run `npm run blog:build` to generate the article page, refresh the RSS feed and sitemap, and synchronize the shared site header and footer.
+- Published posts appear on the blog index with search, category filters, reading time, and related links.
+
 ## Run Locally
 
 1. Ensure Node.js is installed.

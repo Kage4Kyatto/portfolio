@@ -174,7 +174,10 @@ test("GET /sitemap.xml contains lastmod tags", async () => {
     "/updates.html",
     "/privacy.html",
     "/project-portfolio-platform.html",
-    "/project-testing-assignment.html"
+    "/project-testing-assignment.html",
+    "/blog/how-i-built-this-portfolio/",
+    "/blog/what-testing-taught-me/",
+    "/blog/making-contact-forms-reliable/"
   ];
   const dynamicRoutes = Array.from(response.text.matchAll(/<loc>(.*?)<\/loc>/g), (match) => new URL(match[1]).pathname);
   assert.deepEqual(dynamicRoutes, expectedRoutes);
@@ -212,6 +215,35 @@ test("GET /api/blog/posts returns an empty list when the blog file is missing", 
   } finally {
     fs.renameSync(backupFile, blogFile);
   }
+});
+
+test("GET /api/blog/posts lists published articles and returns their Markdown content", async () => {
+  const listResponse = await request(app).get("/api/blog/posts");
+
+  assert.equal(listResponse.status, 200);
+  assert.equal(listResponse.body.success, true);
+  assert.equal(listResponse.body.total, 3);
+  assert.equal(listResponse.body.posts[0].slug, "how-i-built-this-portfolio");
+  assert.equal(listResponse.body.posts[0].featured, true);
+  assert.equal("contentFile" in listResponse.body.posts[0], false);
+
+  const postResponse = await request(app).get("/api/blog/posts/making-contact-forms-reliable");
+  assert.equal(postResponse.status, 200);
+  assert.match(postResponse.body.post.content, /idempotency key/i);
+  assert.equal(postResponse.body.post.slug, "making-contact-forms-reliable");
+});
+
+test("GET /blog/feed.xml returns the published articles in RSS format", async () => {
+  const response = await request(app).get("/blog/feed.xml");
+
+  assert.equal(response.status, 200);
+  assert.match(response.headers["content-type"], /application\/rss\+xml/);
+  assert.match(response.text, /<title>How I Built This Portfolio to Stay in Sync<\/title>/);
+  assert.match(response.text, /<link>http:\/\/127\.0\.0\.1:\d+\/blog\/making-contact-forms-reliable\/<\/link>/);
+  assert.doesNotMatch(response.text, /getting-started-with-static-html/);
+
+  const staticFeed = fs.readFileSync(path.join(__dirname, "..", "..", "public", "blog", "feed.xml"), "utf8");
+  assert.match(staticFeed, /https:\/\/kage4kyatto\.github\.io\/portfolio\/blog\/how-i-built-this-portfolio\//);
 });
 
 test("POST /api/telemetry accepts event payload", async () => {

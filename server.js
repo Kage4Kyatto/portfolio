@@ -8,6 +8,11 @@ const helmet = require("helmet");
 const compression = require("compression");
 const swaggerUi = require("swagger-ui-express");
 const Sentry = require("@sentry/node");
+const {
+  getPublishedBlogPosts,
+  getPublishedBlogPostsWithContent
+} = require("./backend/node/services/blogPosts");
+const { renderRssFeed } = require("./backend/node/services/blogContent");
 require("dotenv").config({ path: path.join(__dirname, ".env") });
 require("dotenv").config({ path: path.join(__dirname, ".env.local"), override: true });
 
@@ -487,8 +492,14 @@ const getBaseUrl = (req) => {
   return `${protocol}://${req.get("host")}`;
 };
 
-const buildSitemapXml = (baseUrl) => {
-  const urls = SITEMAP_ROUTES
+const buildSitemapXml = (baseUrl, blogPosts = []) => {
+  const blogRoutes = blogPosts.map((post) => ({
+    loc: `/blog/${post.slug}/`,
+    changefreq: "monthly",
+    priority: "0.6",
+    lastmod: String(post.updated_date || post.published_date).slice(0, 10)
+  }));
+  const urls = [...SITEMAP_ROUTES, ...blogRoutes]
     .map((route) => {
       const imageTag = route.image
         ? `\n    <image:image>\n      <image:loc>${baseUrl}${route.image}</image:loc>\n    </image:image>`
@@ -507,10 +518,28 @@ app.get("/robots.txt", (req, res) => {
   res.send(`User-agent: *\nAllow: /\nDisallow: /admin.html\nDisallow: /my-page\nDisallow: /api/\n\nSitemap: ${baseUrl}/sitemap.xml\n`);
 });
 
-app.get("/sitemap.xml", (req, res) => {
-  const baseUrl = getBaseUrl(req);
-  res.type("application/xml");
-  res.send(buildSitemapXml(baseUrl));
+app.get("/sitemap.xml", async (req, res, next) => {
+  try {
+    const baseUrl = getBaseUrl(req);
+    const posts = await getPublishedBlogPosts();
+    res.type("application/xml");
+    res.send(buildSitemapXml(baseUrl, posts));
+  } catch (error) {
+    console.error("Failed to build sitemap:", error);
+    next(error);
+  }
+});
+
+app.get("/blog/feed.xml", async (req, res, next) => {
+  try {
+    const baseUrl = getBaseUrl(req);
+    const posts = await getPublishedBlogPostsWithContent();
+    res.type("application/rss+xml");
+    res.send(renderRssFeed(posts, baseUrl));
+  } catch (error) {
+    console.error("Failed to build blog RSS feed:", error);
+    next(error);
+  }
 });
 
 if (fs.existsSync(REACT_DIST_PATH)) {

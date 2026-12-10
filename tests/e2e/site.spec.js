@@ -21,6 +21,7 @@ const ACCESSIBILITY_ROUTES = [
   "/updates.html",
   "/privacy.html",
   "/blog/",
+  "/blog/how-i-built-this-portfolio/",
   "/project-portfolio-platform.html",
   "/project-testing-assignment.html"
 ];
@@ -245,6 +246,34 @@ test("privacy page explains data handling and provides a contact link", async ({
   await expect(page.getByText(/latest 1,000 events/i)).toBeVisible();
   await expect(page.getByText(/does not use advertising cookies/i)).toBeVisible();
   await expect(page.getByRole("link", { name: /contact page/i })).toHaveAttribute("href", "/contact.html");
+});
+
+test("blog index supports featured articles, search, and category filters", async ({ page }) => {
+  await page.goto("/blog/");
+
+  await expect(page.getByRole("heading", { name: "How I Built This Portfolio to Stay in Sync" })).toBeVisible();
+  await expect(page.locator(".blog-post-card")).toHaveCount(2);
+  await expect(page.getByRole("link", { name: /subscribe via rss/i })).toHaveAttribute("href", "/blog/feed.xml");
+
+  await page.getByRole("searchbox", { name: "Search articles" }).fill("idempotency");
+  await expect(page.locator(".blog-post-card")).toHaveCount(1);
+  await expect(page.getByRole("link", { name: "Making a Contact Form More Reliable" })).toBeVisible();
+
+  await page.getByRole("searchbox", { name: "Search articles" }).fill("");
+  await page.getByLabel("Category").selectOption("Testing");
+  await expect(page.locator(".blog-post-card")).toHaveCount(1);
+  await expect(page.getByRole("link", { name: "What Testing Taught Me About Building for the Web" })).toBeVisible();
+});
+
+test("blog articles have readable pages, a table of contents, and related links", async ({ page }) => {
+  await page.goto("/blog/how-i-built-this-portfolio/");
+
+  await expect(page.getByRole("heading", { level: 1, name: "How I Built This Portfolio to Stay in Sync" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Blog" })).toHaveAttribute("href", "/blog/");
+  await expect(page.locator(".blog-toc a")).toHaveCount(4);
+  await expect(page.locator(".blog-article-content pre code")).toContainText("fetch(commitsUrl");
+  await expect(page.locator(".blog-related-card")).toHaveCount(2);
+  await expect(page.locator("head link[rel='alternate'][type='application/rss+xml']")).toHaveAttribute("href", "/blog/feed.xml");
 });
 
 test("all site pages use the latest commit date", async ({ page }) => {

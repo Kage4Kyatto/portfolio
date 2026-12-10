@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{TITLE}} | Soeraj Balak</title>
+    <meta name="description" content="{{DESCRIPTION}}" />
+    <meta name="author" content="{{AUTHOR}}" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{CANONICAL_URL}}" />
+    <meta property="og:title" content="{{TITLE}} | Soeraj Balak" />
+    <meta property="og:description" content="{{DESCRIPTION}}" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="{{CANONICAL_URL}}" />
+    <meta property="og:image" content="/assets/img/og-image.svg" />
+    <meta property="article:published_time" content="{{PUBLISHED_DATE}}" />
+    <meta property="article:author" content="{{AUTHOR}}" />
+    <link rel="alternate" type="application/rss+xml" title="Soeraj Balak - Web Development Blog" href="/blog/feed.xml" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/assets/css/styles.css?v=20261210c" />
+    <link rel="stylesheet" href="/assets/css/blog.css?v=20261210a" />
+    <meta name="last-updated" content="{{UPDATED_DATE}}" />
+  </head>
+  <body class="blog-article-page">
+{{SITE_HEADER}}
+
+    <main id="main-content" class="container site-page">
+      <p class="eyebrow page-update-note">Updated {{UPDATED_DISPLAY}}</p>
+      <nav class="blog-breadcrumbs" aria-label="Breadcrumb">
+        <a href="/" data-i18n="blog_home">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/blog/" data-i18n="blog_breadcrumb">Blog</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{TITLE}}</span>
+      </nav>
+
+      <article class="blog-article" itemscope itemtype="https://schema.org/BlogPosting">
+        <header class="blog-article-header">
+          <p class="blog-category" itemprop="articleSection">{{CATEGORY}}</p>
+          <h1 itemprop="headline">{{TITLE}}</h1>
+          <p class="blog-article-meta">
+            <span data-i18n="blog_author_by">By</span>
+            <span itemprop="author">{{AUTHOR}}</span>
+            <span aria-hidden="true">·</span>
+            <time datetime="{{PUBLISHED_DATE}}" itemprop="datePublished">{{PUBLISHED_DISPLAY}}</time>
+            <span aria-hidden="true">·</span>
+            <span>{{READ_TIME}} <span data-i18n="blog_read_time">min read</span></span>
+          </p>
+          <p class="lead" itemprop="description">{{EXCERPT}}</p>
+          <a class="btn secondary" href="/blog/" data-i18n="blog_back">Back to blog</a>
+        </header>
+
+        <div class="blog-article-grid">
+{{TOC}}
+          <div class="blog-article-content" itemprop="articleBody">
+            {{CONTENT}}
+          </div>
+        </div>
+
+{{RESOURCES}}
+      </article>
+
+      <section class="blog-related" aria-labelledby="blog-related-heading">
+        <h2 id="blog-related-heading" data-i18n="blog_related_title">Related articles</h2>
+        <div class="blog-related-grid">
+{{RELATED_POSTS}}
+        </div>
+      </section>
+    </main>
+
+{{SITE_FOOTER}}
+
+    <script defer src="/assets/js/core/main.js?v=20261210d"></script>
+  </body>
+</html>
