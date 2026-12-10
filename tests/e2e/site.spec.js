@@ -95,6 +95,7 @@ test("desktop header keeps language visible while links stay hidden at rest", as
   await page.goto("/index.html");
   await expect(page.locator(".lang-toggle")).toBeVisible({ timeout: 1500 });
   await page.mouse.move(1000, 500);
+  await expect(page.locator('.nav-links a[href="/about.html"]').locator("xpath=..")).toBeHidden();
 
   const restState = await page.evaluate(() => {
     const langItem = document.querySelector(".lang-toggle");

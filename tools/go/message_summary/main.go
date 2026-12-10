@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 )
@@ -22,7 +23,9 @@ func main() {
 	}
 
 	bytes, err := os.ReadFile(filePath)
-	if err != nil {
+	if errors.Is(err, os.ErrNotExist) {
+		bytes = []byte("[]")
+	} else if err != nil {
 		fmt.Printf("Failed to read messages: %v\n", err)
 		os.Exit(1)
 	}
