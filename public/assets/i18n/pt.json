@@ -122,6 +122,7 @@
   "updates_heading": "O que mudou ultimamente",
   "updates_lead": "Um rápido registro das melhorias recentes em todo o portfólio.",
   "updates_live_note": "Os commits mais recentes são atualizados quando visita esta página.",
+  "updates_date_label": "Atualizado",
   "updates_commits_heading": "Commits recentes",
   "updates_commits_lead": "Os cinco commits mais recentes são carregados automaticamente do repositório público do GitHub.",
   "updates_commits_loading": "Carregando commits recentes...",

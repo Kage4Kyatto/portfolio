@@ -122,6 +122,7 @@
   "updates_heading": "What changed lately",
   "updates_lead": "A quick log of recent improvements across the portfolio.",
   "updates_live_note": "Latest commits refresh when you visit this page.",
+  "updates_date_label": "Updated",
   "updates_commits_heading": "Latest commits",
   "updates_commits_lead": "The five newest commits are fetched automatically from the public GitHub repository.",
   "updates_commits_loading": "Loading recent commits...",

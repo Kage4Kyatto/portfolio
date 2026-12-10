@@ -111,7 +111,8 @@ test("updates page displays the latest commits from GitHub", async ({ page }) =>
     sha: "1234567890abcdef1234567890abcdef12345678",
     commit: {
       message: "Automatic commit feed test\n\nAdditional details",
-      author: { date: "2026-12-10T12:00:00Z" }
+      author: { date: "2026-12-08T12:00:00Z" },
+      committer: { date: "2026-12-09T12:00:00Z" }
     }
   }]);
   await page.addInitScript(() => {
@@ -128,7 +129,13 @@ test("updates page displays the latest commits from GitHub", async ({ page }) =>
     "href",
     "https://github.com/Kage4Kyatto/portfolio/commit/1234567890abcdef1234567890abcdef12345678"
   );
-  await expect(page.locator("#recent-commits time")).toHaveAttribute("datetime", "2026-12-10T12:00:00Z");
+  await expect(page.locator("#recent-commits time")).toHaveAttribute("datetime", "2026-12-09T12:00:00Z");
+  const latestDate = page.locator("#latest-commit-date");
+  await expect(latestDate).toHaveText("Updated December 9, 2026");
+  await expect(page.locator('meta[name="last-updated"]')).toHaveAttribute("content", "2026-12-09");
+
+  await selectLocale(page, "nl");
+  await expect(latestDate).toHaveText("Bijgewerkt 9 december 2026");
 });
 
 test("home splash reveals interactive controls promptly", async ({ page }) => {

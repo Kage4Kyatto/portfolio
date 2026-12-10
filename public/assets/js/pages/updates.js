@@ -4,6 +4,7 @@
   const HISTORY_URL = `https://github.com/${REPOSITORY}/commits/main`;
   const feed = document.getElementById("recent-commits");
   const status = document.getElementById("recent-commits-status");
+  const latestCommitDate = document.getElementById("latest-commit-date");
 
   if (!feed || !status) {
     return;
@@ -69,15 +70,43 @@
     feed.setAttribute("aria-busy", "false");
   };
 
+  const renderLatestCommitDate = () => {
+    if (!latestCommitDate) {
+      return;
+    }
+
+    if (!commits.length) {
+      latestCommitDate.textContent = translated(
+        "updates_live_note",
+        "Latest commits refresh when you visit this page."
+      );
+      return;
+    }
+
+    const date = new Date(commits[0].date);
+    const locale = document.documentElement.lang || "en";
+    const formatter = new Intl.DateTimeFormat(locale, {
+      dateStyle: "long",
+      timeZone: "UTC"
+    });
+    latestCommitDate.textContent = `${translated("updates_date_label", "Updated")} ${formatter.format(date)}`;
+
+    const metadata = document.querySelector('meta[name="last-updated"]');
+    if (metadata) {
+      metadata.setAttribute("content", date.toISOString().slice(0, 10));
+    }
+  };
+
   window.addEventListener("portfolio:locale-changed", (event) => {
     dictionary = event.detail?.dictionary || {};
     if (state === "ready") {
       renderCommits();
-    } else {
-      renderStatus();
     }
+    renderLatestCommitDate();
+    renderStatus();
   });
 
+  renderLatestCommitDate();
   renderStatus();
 
   const controller = new AbortController();
@@ -85,6 +114,7 @@
 
   fetch(API_URL, {
     headers: { Accept: "application/vnd.github+json" },
+    cache: "no-cache",
     signal: controller.signal
   })
     .then((response) => {
@@ -101,7 +131,7 @@
       commits = payload.slice(0, 5).map((entry) => {
         const sha = String(entry.sha || "").trim();
         const title = String(entry.commit?.message || "").split(/\r?\n/, 1)[0].trim();
-        const date = String(entry.commit?.author?.date || entry.commit?.committer?.date || "").trim();
+        const date = String(entry.commit?.committer?.date || entry.commit?.author?.date || "").trim();
 
         if (!/^[a-f0-9]{7,40}$/i.test(sha) || !title || !Number.isFinite(Date.parse(date))) {
           throw new Error("GitHub returned an invalid commit.");
@@ -112,12 +142,14 @@
 
       state = commits.length ? "ready" : "empty";
       renderCommits();
+      renderLatestCommitDate();
       renderStatus();
     })
     .catch((error) => {
       console.error("Unable to load recent GitHub commits.", error);
       state = "error";
       feed.setAttribute("aria-busy", "false");
+      renderLatestCommitDate();
       renderStatus();
     })
     .finally(() => window.clearTimeout(requestTimeout));

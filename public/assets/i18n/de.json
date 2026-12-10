@@ -122,6 +122,7 @@
   "updates_heading": "Was sich in letzter Zeit geändert hat",
   "updates_lead": "Ein kurzes Protokoll der jüngsten Verbesserungen im gesamten Portfolio.",
   "updates_live_note": "Die neuesten Commits werden beim Besuch dieser Seite aktualisiert.",
+  "updates_date_label": "Aktualisiert",
   "updates_commits_heading": "Neueste Commits",
   "updates_commits_lead": "Die fünf neuesten Commits werden automatisch aus dem öffentlichen GitHub-Repository geladen.",
   "updates_commits_loading": "Neueste Commits werden geladen...",

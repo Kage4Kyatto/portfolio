@@ -122,6 +122,7 @@
   "updates_heading": "Wat is er recent veranderd",
   "updates_lead": "Een snel overzicht van recente verbeteringen in het portfolio.",
   "updates_live_note": "De nieuwste commits worden vernieuwd wanneer je deze pagina bezoekt.",
+  "updates_date_label": "Bijgewerkt",
   "updates_commits_heading": "Recente commits",
   "updates_commits_lead": "De vijf nieuwste commits worden automatisch opgehaald uit de openbare GitHub-repository.",
   "updates_commits_loading": "Recente commits laden...",
