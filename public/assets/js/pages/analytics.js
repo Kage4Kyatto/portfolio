@@ -43,7 +43,7 @@ const renderLoadingSkeleton = () => {
 
 const loadLocaleDictionary = async (locale) => {
   try {
-    const response = await fetch(`/assets/i18n/${locale}.json`, { cache: "no-store" });
+    const response = await fetch(`/assets/i18n/${locale}.json`);
     if (!response.ok) {
       return;
     }
