@@ -221,6 +221,22 @@ test("updates page automatically refreshes commits while open", async ({ page })
   await expect(commits.getByRole("link", { name: "First commit" })).toHaveCount(0);
 });
 
+test("footer privacy and transparency section links to visitor resources", async ({ page }) => {
+  await page.goto("/updates.html");
+
+  const section = page.locator(".footer-block").filter({
+    has: page.getByRole("heading", { name: "Privacy & Transparency" })
+  });
+  await expect(section).toHaveCount(1);
+  await expect(section.getByRole("link", { name: "Privacy Information" }))
+    .toHaveAttribute("href", "/privacy.html");
+  await expect(section.getByRole("link", { name: "Source Code" }))
+    .toHaveAttribute("href", "https://github.com/Kage4Kyatto/portfolio");
+  await expect(section.getByRole("link", { name: "Sitemap" }))
+    .toHaveAttribute("href", "/sitemap.xml");
+  await expect(section.getByRole("link", { name: /robots/i })).toHaveCount(0);
+});
+
 test("all site pages use the latest commit date", async ({ page }) => {
   await mockLatestCommits(page, [{
     sha: "abcdef0123456789abcdef0123456789abcdef01",
