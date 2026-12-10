@@ -178,6 +178,20 @@ test("all site pages use the latest commit date", async ({ page }) => {
   }
 });
 
+test("project detail pages provide a visible link back to Projects", async ({ page }) => {
+  for (const [route, translationKey] of [
+    ["/project-portfolio-platform.html", "p1_links_back"],
+    ["/project-testing-assignment.html", "p2_links_back"]
+  ]) {
+    await page.goto(route);
+    const backLink = page.locator(`nav.project-back-nav a[data-i18n="${translationKey}"]`);
+    await expect(backLink).toBeVisible();
+    await expect(backLink).toHaveAttribute("href", "/projects.html");
+    await backLink.click();
+    await expect(page).toHaveURL(/\/projects\.html$/);
+  }
+});
+
 test("home splash reveals interactive controls promptly", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 900 });
   await page.goto("/index.html");
