@@ -77,6 +77,21 @@ test("language toggle remains stable after rapid repeated clicks", async ({ page
   await expect(selector).toHaveText(LOCALE_LABELS.en);
 });
 
+test("updates page lists December changes and localizes the latest entry", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("portfolio.locale", "en");
+  });
+  await page.goto("/updates.html");
+
+  const updates = page.locator('[aria-label="Recent change log"]');
+  await expect(updates.locator('time[datetime="2026-12-10"]')).toHaveCount(5);
+
+  const latestTitle = updates.locator("article").first().locator("h3");
+  await expect(latestTitle).toHaveText("Pages load faster and interactions respond sooner");
+  await selectLocale(page, "nl");
+  await expect(latestTitle).toHaveText("Pagina's laden sneller en reageren vlotter");
+});
+
 test("home splash reveals interactive controls promptly", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 900 });
   await page.goto("/index.html");
