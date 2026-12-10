@@ -30,6 +30,8 @@ let activeLocaleDictionary = {};
 let latestSiteCommit = null;
 let homeSplashOverflow = null;
 let homeSplashFallbackTimeout = null;
+let commitFeedRequestInFlight = false;
+let lastCommitFeedRequestAt = 0;
 
 window.portfolioLocaleData = {
   locale: document.documentElement.lang || "en",
@@ -142,16 +144,22 @@ const readCachedCommitFeed = () => {
   }
 };
 
-const loadSiteCommitFeed = async () => {
+const loadSiteCommitFeed = async (forceRefresh = false) => {
+  if (commitFeedRequestInFlight) {
+    return;
+  }
+
   const cached = readCachedCommitFeed();
   if (cached) {
     const isFresh = Date.now() - cached.cachedAt < COMMIT_FEED_CACHE_TTL_MS;
     publishCommitFeed(isFresh ? (cached.commits.length ? "ready" : "empty") : "loading", cached.commits, !isFresh);
-    if (isFresh) {
+    if (isFresh && !forceRefresh) {
       return;
     }
   }
 
+  commitFeedRequestInFlight = true;
+  lastCommitFeedRequestAt = Date.now();
   const controller = new AbortController();
   const requestTimeout = window.setTimeout(() => controller.abort(), 8000);
 
@@ -180,6 +188,7 @@ const loadSiteCommitFeed = async () => {
     publishCommitFeed(cached?.commits.length ? "stale" : "error", cached?.commits || [], Boolean(cached));
   } finally {
     window.clearTimeout(requestTimeout);
+    commitFeedRequestInFlight = false;
   }
 };
 
@@ -576,7 +585,24 @@ ensureManifestLink();
 setupDevLiveReload();
 registerServiceWorker();
 setupLanguageToggle();
-window.setTimeout(loadSiteCommitFeed, 0);
+const updatesPage = Boolean(document.getElementById("recent-commits"));
+window.setTimeout(() => loadSiteCommitFeed(updatesPage), 0);
+
+if (updatesPage) {
+  const refreshCommitFeedWhenDue = () => {
+    if (
+      document.visibilityState === "visible" &&
+      Date.now() - lastCommitFeedRequestAt >= COMMIT_FEED_CACHE_TTL_MS
+    ) {
+      loadSiteCommitFeed(true);
+    }
+  };
+
+  window.setInterval(refreshCommitFeedWhenDue, COMMIT_FEED_CACHE_TTL_MS);
+  document.addEventListener("visibilitychange", refreshCommitFeedWhenDue);
+  window.addEventListener("focus", refreshCommitFeedWhenDue);
+}
+
 sendTelemetry("pageview");
 
 if (menuButton && navLinks) {

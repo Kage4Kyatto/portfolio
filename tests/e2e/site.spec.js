@@ -162,6 +162,65 @@ test("updates page displays the latest commits from GitHub", async ({ page }) =>
   await expect(latestDate).toHaveText("Bijgewerkt 9 december 2026");
 });
 
+test("updates page revalidates a fresh cached feed on entry", async ({ page }) => {
+  await mockLatestCommits(page, [{
+    sha: "abcdefabcdefabcdefabcdefabcdefabcdefabcd",
+    commit: {
+      message: "Newly pushed commit",
+      committer: { date: "2026-12-10T13:00:00Z" }
+    }
+  }]);
+  await page.addInitScript(() => {
+    localStorage.setItem("portfolio.commit-feed.v1", JSON.stringify({
+      cachedAt: Date.now(),
+      commits: [{
+        sha: "1234567812345678123456781234567812345678",
+        title: "Previously cached commit",
+        date: "2026-12-09T12:00:00Z"
+      }]
+    }));
+  });
+  await page.goto("/updates.html");
+
+  await expect(page.locator("#recent-commits").getByRole("link", {
+    name: "Newly pushed commit"
+  })).toBeVisible();
+  await expect(page.locator("#recent-commits").getByRole("link", {
+    name: "Previously cached commit"
+  })).toHaveCount(0);
+});
+
+test("updates page automatically refreshes commits while open", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-12-10T12:00:00Z") });
+  await mockLatestCommits(page, [{
+    sha: "1111111111111111111111111111111111111111",
+    commit: {
+      message: "First commit",
+      committer: { date: "2026-12-09T12:00:00Z" }
+    }
+  }]);
+  await page.goto("/updates.html");
+
+  const commits = page.locator("#recent-commits");
+  await expect(commits.getByRole("link", { name: "First commit" })).toBeVisible();
+  await page.evaluate(({ storageKey, entries }) => {
+    localStorage.setItem(storageKey, JSON.stringify(entries));
+  }, {
+    storageKey: TEST_COMMIT_STORAGE_KEY,
+    entries: [{
+      sha: "2222222222222222222222222222222222222222",
+      commit: {
+        message: "Commit added while page was open",
+        committer: { date: "2026-12-10T13:00:00Z" }
+      }
+    }]
+  });
+
+  await page.clock.fastForward(5 * 60 * 1000);
+  await expect(commits.getByRole("link", { name: "Commit added while page was open" })).toBeVisible();
+  await expect(commits.getByRole("link", { name: "First commit" })).toHaveCount(0);
+});
+
 test("all site pages use the latest commit date", async ({ page }) => {
   await mockLatestCommits(page, [{
     sha: "abcdef0123456789abcdef0123456789abcdef01",
