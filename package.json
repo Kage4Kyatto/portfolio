@@ -1,6 +1,6 @@
 {
   "name": "portfolio-fullstack-site",
-  "version": "1.0.0",
+  "version": "2.7.0",
   "description": "Five-page portfolio website with Node.js backend",
   "main": "server.js",
   "scripts": {

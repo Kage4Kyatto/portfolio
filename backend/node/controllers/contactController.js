@@ -99,7 +99,7 @@ const getHealth = (req, res) => {
   let mode = "disabled";
 
   if (notifyTo) {
-    mode = resendApiKey ? "resend" : "php-mail-fallback";
+    mode = resendApiKey ? "resend" : "disabled";
   }
 
   res.status(200).json({

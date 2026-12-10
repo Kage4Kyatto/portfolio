@@ -5,14 +5,14 @@ A production-oriented portfolio platform with a public multi-page frontend, secu
 ## GitHub About
 
 - Suggested description: Personal portfolio platform with secure admin dashboard, multilingual UX, and polyglot full-stack tooling.
-- Suggested website: `https://kage4kyatto.github.io/portfolio` (or your current deployed domain)
+- Suggested website: set this to the Node deployment origin when configured; GitHub Pages is static-only.
 - Suggested topics: `portfolio`, `full-stack`, `nodejs`, `php`, `fastify`, `react`, `playwright`, `i18n`, `typescript`, `docker`
 
 ## Current Release Status
 
-- Current site build metadata: `v2.7`
+- Current application version: `v2.7.0`, maintained in `package.json` and served by `/api/version`.
 - Release workflow: `.github/workflows/release.yml`
-- Manual release trigger: GitHub Actions `Release Notes` workflow with a semantic tag (for example `v2.7.0`)
+- Manual release trigger: GitHub Actions `Release Notes` workflow. It accepts only the matching semantic tag (for example, version `2.7.0` uses tag `v2.7.0`); GitHub records the release date.
 
 ## Docs
 
@@ -45,7 +45,7 @@ A production-oriented portfolio platform with a public multi-page frontend, secu
 - `public/assets/js/pages/` page-specific frontend scripts
 - `backend/php/bootstrap.php` shared PHP backend utilities
 - `backend/php/data/` local JSON storage for contact messages
-- `backend/node/` optional Node API implementation
+- `backend/node/` Node API implementation
 - `backend/fastify/` Fastify backend framework module
 - `backend/sql/` SQL schema and query examples
 - `frontend/react-app/` React + Vite frontend framework module
@@ -58,27 +58,30 @@ A production-oriented portfolio platform with a public multi-page frontend, secu
 
 ## Architecture
 
-- Primary runtime (PHP): use `php -S localhost:8000 -t public` and PHP endpoints in `public/api/*.php`.
-- Secondary runtime (Node): use `npm start` and Express endpoints under `/api` from `backend/node/routes/`.
-- Shared frontend: `public/` is served by both runtimes.
-- Contact API compatibility: frontend tries `/api/contact` first and falls back to `/api/contact.php`.
+- Production runtime (Node): use `npm start`; Express serves `public/` and the API under `/api`.
+- Optional PHP runtime: `php -S localhost:8000 -t public` serves the PHP endpoints in `public/api/*.php`.
+- GitHub Pages can serve static files only and cannot provide the production API, admin, or PostgreSQL-backed features. Use the Node deployment for the complete application.
+- The frontend retains PHP endpoint compatibility for PHP-based local testing.
 
 ## Run Locally
 
-1. Ensure PHP is installed.
-2. Ensure Node.js is installed (for JavaScript tests and CI parity).
+1. Ensure Node.js is installed.
    - Optional one-step dependency bootstrap: `npm run setup`
-3. Set environment variables for admin auth:
+2. Set environment variables for admin auth:
    - `ADMIN_USER=...`
    - `ADMIN_PASS=...`
    - Optional hash alternative: `ADMIN_PASS_HASH=<sha256-hex>`
-- Optional OTP requirement: `ADMIN_OTP_CODE=<code>`
-- For production Node runtime, set: `ADMIN_SESSION_SECRET`, `ADMIN_USER`, and either `ADMIN_PASS` or `ADMIN_PASS_HASH`
-- For production Node runtime, also set: `SITE_BASE_URL` (for canonical robots/sitemap URLs)
-4. Start local PHP server from project root:
+   - Optional OTP requirement: `ADMIN_OTP_CODE=<code>`
+   - Production also requires `ADMIN_SESSION_SECRET`, `SITE_BASE_URL`, and `PORTFOLIO_DATABASE_URL`; see `docs/deployment.md`.
+3. Start the Node server from project root:
+   - `npm start`
+4. Open `http://localhost:3000`.
+
+### Optional PHP Local Runtime
+
+- Start PHP server from project root:
    - `php -S localhost:8000 -t public`
-5. Open:
-   - `http://localhost:8000`
+- Open `http://localhost:8000`.
 
 ### One-Command Full Stack Dev
 
@@ -173,21 +176,18 @@ Use root `.env` for backend runtime ports/origins and `frontend/react-app/.env` 
 
 ## Contact Email Forwarding
 
-- To forward each new contact submission to your inbox, set these environment variables:
+- To forward Node contact submissions to your inbox, set:
    - `CONTACT_NOTIFY_TO=your-email@example.com`
    - `CONTACT_NOTIFY_FROM=no-reply@your-domain.com` (optional but recommended)
-   - `RESEND_API_KEY=...` (recommended for reliable delivery)
-- Delivery order:
-   - First tries Resend API when `RESEND_API_KEY` is set.
-   - Falls back to PHP `mail()` when Resend is not configured or fails.
-- The API stores each message in JSON and also attempts immediate email delivery.
-- The PHP contact endpoint is the authoritative sender for notification email delivery; the Node route is kept for local/runtime compatibility and message persistence.
-- If you use `CONTACT_NOTIFY_FROM`, it should be a sender address allowed by your provider/domain.
+   - `RESEND_API_KEY=...`
+- The Node API persists each message and queues notification delivery through Resend. Failed deliveries retry and eventually move to a dead-letter file for inspection.
+- PHP endpoints are a separate optional runtime and do not share the Node notification queue.
 
 ## SEO and Performance Notes
 
-- Added canonical and robots meta tags, OG URL metadata, deferred script loading, and dynamic host-aware robots/sitemap responses from the Node runtime.
-- Added `public/robots.txt` and `public/sitemap.xml` static fallbacks for non-Node hosting.
+- Canonical, Open Graph, and structured-data URLs are rendered from the configured Node `SITE_BASE_URL`.
+- The Node runtime generates robots and sitemap URLs from that same configured origin.
+- Static hosting fallbacks are not the production deployment; GitHub Pages cannot serve the backend features.
 - Lighthouse CI runs against multiple pages and enforces score thresholds in `lighthouserc.json`.
 
 ## Tests and CI

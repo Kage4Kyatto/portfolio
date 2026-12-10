@@ -54,7 +54,7 @@ if (process.env.NODE_ENV === "production" && !process.env.ADMIN_SESSION_SECRET) 
 const contactRoutes = require("./backend/node/routes/contactRoutes");
 const blogRoutes = require("./backend/node/routes/blogRoutes");
 const { requireCloudflareAccess } = require("./backend/node/middleware/cloudflareAccessMiddleware");
-const { appendTelemetryEvent } = require("./backend/node/data/storage");
+const { appendTelemetryEvent, getStorageStatus } = require("./backend/node/data/storage");
 const { initializeRateLimits, flushRateLimitsOnShutdown } = require("./backend/node/controllers/contactController");
 const { startNotificationWorker } = require("./backend/node/services/notificationQueue");
 const { recordRequest } = require("./backend/node/services/performanceMetrics");
@@ -187,6 +187,52 @@ const buildContentSecurityPolicy = () => {
   return rules.join("; ");
 };
 
+const renderSeoMetadata = (html, canonicalPath) => {
+  const canonicalUrl = new URL(canonicalPath, canonicalSiteBaseUrl).toString();
+  let rendered = html.replace(
+    /(<link\s+rel=["']canonical["']\s+href=["'])[^"']+(["']\s*\/?>)/i,
+    `$1${canonicalUrl}$2`
+  );
+  rendered = rendered.replace(
+    /(<meta\s+property=["']og:url["']\s+content=["'])[^"']+(["']\s*\/?>)/i,
+    `$1${canonicalUrl}$2`
+  );
+
+  const githubPagesBase = "https://kage4kyatto.github.io/portfolio";
+  rendered = rendered.replace(
+    /("(?:url|item|mainEntityOfPage)"\s*:\s*")([^"]+)(")/g,
+    (match, prefix, value, suffix) => {
+      let route = value;
+      if (route.startsWith(githubPagesBase)) {
+        route = route.slice(githubPagesBase.length) || "/";
+      }
+      if (!route.startsWith("/")) {
+        return match;
+      }
+      return `${prefix}${new URL(route, canonicalSiteBaseUrl).toString()}${suffix}`;
+    }
+  );
+
+  return rendered;
+};
+
+const sendSeoHtmlFile = (filePath, canonicalPath) => (req, res, next) => {
+  fs.promises.readFile(filePath, "utf8")
+    .then((html) => {
+      const body = canonicalSiteBaseUrl
+        ? renderSeoMetadata(html, canonicalPath)
+        : html;
+      res.setHeader("Cache-Control", IS_PRODUCTION ? "no-cache" : "no-cache, no-store, must-revalidate");
+      res.type("html").send(body);
+    })
+    .catch((error) => {
+      if (error.code === "ENOENT") {
+        return next();
+      }
+      return next(error);
+    });
+};
+
 app.use((req, res, next) => {
   const requestId = crypto.randomUUID();
   req.requestId = requestId;
@@ -289,9 +335,11 @@ app.get("/admin", requireCloudflareAccess, (req, res) => {
   res.redirect("/admin.html");
 });
 
-app.get("/admin.html", requireCloudflareAccess, (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "admin.html"));
-});
+app.get(
+  "/admin.html",
+  requireCloudflareAccess,
+  sendSeoHtmlFile(path.join(__dirname, "public", "admin.html"), "/admin.html")
+);
 
 app.get("/runtime-config.js", (req, res) => {
   res.type("application/javascript");
@@ -308,6 +356,23 @@ app.get("/api/version", (req, res) => {
     environment: process.env.NODE_ENV || "development",
     timestamp: new Date().toISOString()
   });
+});
+
+app.get("/api/ready", async (req, res) => {
+  try {
+    const storage = await getStorageStatus();
+    const ready = storage.mode !== "database" || storage.dbReady;
+    return res.status(ready ? 200 : 503).json({
+      status: ready ? "ready" : "not_ready",
+      dependencies: {
+        storageMode: storage.mode,
+        databaseReady: storage.mode !== "database" || storage.dbReady
+      }
+    });
+  } catch (error) {
+    console.error("Readiness check failed:", error);
+    return res.status(503).json({ status: "not_ready" });
+  }
 });
 
 app.get("/api/openapi.json", (req, res) => {
@@ -454,9 +519,10 @@ if (fs.existsSync(REACT_DIST_PATH)) {
   });
 }
 
-app.get("/my-page", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "my-page.html"));
-});
+app.get(
+  "/my-page",
+  sendSeoHtmlFile(path.join(__dirname, "public", "my-page.html"), "/my-page.html")
+);
 
 const setStaticCacheHeaders = (res, filePath) => {
   const normalizedPath = filePath.replace(/\\/g, "/");
@@ -493,6 +559,25 @@ const setStaticCacheHeaders = (res, filePath) => {
 
   res.setHeader("Cache-Control", "public, max-age=86400");
 };
+
+app.use((req, res, next) => {
+  if (req.method !== "GET") {
+    return next();
+  }
+
+  const canonicalPath = req.path === "/" ? "/index.html" : req.path;
+  const filePath = canonicalPath.endsWith("/")
+    ? path.join(__dirname, "public", canonicalPath, "index.html")
+    : path.join(__dirname, "public", canonicalPath);
+  const resolvedPath = path.resolve(filePath);
+  const relativePath = path.relative(path.join(__dirname, "public"), resolvedPath);
+
+  if (!relativePath.endsWith(".html") || relativePath.startsWith("..") || path.isAbsolute(relativePath)) {
+    return next();
+  }
+
+  return sendSeoHtmlFile(resolvedPath, canonicalPath)(req, res, next);
+});
 
 app.use(express.static(path.join(__dirname, "public"), {
   setHeaders: setStaticCacheHeaders

@@ -118,6 +118,29 @@ test("production robots and sitemap use configured SITE_BASE_URL", async () => {
     assert.equal(sitemapResponse.status, 200);
     assert.match(sitemapText, /<loc>https:\/\/kage4kyatto\.github\.io\/index\.html<\/loc>/);
     assert.doesNotMatch(sitemapText, /evil\.invalid/);
+
+    const homeResponse = await fetch(`http://127.0.0.1:${port}/`, {
+      headers: {
+        Host: "malicious.invalid"
+      }
+    });
+    const homeHtml = await homeResponse.text();
+
+    assert.equal(homeResponse.status, 200);
+    assert.match(homeHtml, /<link rel="canonical" href="https:\/\/kage4kyatto\.github\.io\/index\.html"/);
+
+    const pageResponse = await fetch(`http://127.0.0.1:${port}/project-portfolio-platform.html`, {
+      headers: {
+        Host: "malicious.invalid"
+      }
+    });
+    const pageHtml = await pageResponse.text();
+
+    assert.equal(pageResponse.status, 200);
+    assert.match(pageHtml, /<link rel="canonical" href="https:\/\/kage4kyatto\.github\.io\/project-portfolio-platform\.html"/);
+    assert.match(pageHtml, /<meta property="og:url" content="https:\/\/kage4kyatto\.github\.io\/project-portfolio-platform\.html"/);
+    assert.match(pageHtml, /"url": "https:\/\/kage4kyatto\.github\.io\/project-portfolio-platform\.html"/);
+    assert.doesNotMatch(pageHtml, /malicious\.invalid/);
   } finally {
     await stop();
   }

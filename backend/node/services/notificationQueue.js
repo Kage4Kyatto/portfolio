@@ -6,7 +6,9 @@ const { getNotificationQueue, saveNotificationQueue } = require("../data/storage
 const retryDelayMs = Number(process.env.NOTIFY_RETRY_DELAY_MS || 10000);
 const maxAttempts = Number(process.env.NOTIFY_MAX_ATTEMPTS || 3);
 const maxBackoffMs = Number(process.env.NOTIFY_MAX_BACKOFF_MS || 5 * 60 * 1000);
-const deadLetterPath = path.join(__dirname, "..", "..", "php", "data", "notification_dead_letter.json");
+const deadLetterPath = process.env.NOTIFICATION_DEAD_LETTER_PATH
+  ? path.resolve(process.env.NOTIFICATION_DEAD_LETTER_PATH)
+  : path.join(__dirname, "..", "..", "php", "data", "notification_dead_letter.json");
 
 // Queue health metrics
 let queueMetrics = {
@@ -168,7 +170,6 @@ const processQueue = async () => {
     }
 
     await saveNotificationQueue(pending);
-    queueMetrics.totalProcessed++;
     queueMetrics.lastProcessedAt = new Date().toISOString();
   } catch (error) {
     queueMetrics.lastErrorAt = new Date().toISOString();

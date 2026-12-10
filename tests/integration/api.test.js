@@ -5,6 +5,7 @@ const request = require("supertest");
 const fs = require("fs");
 const path = require("path");
 const os = require("os");
+const packageJson = require("../../package.json");
 
 const testDataDir = path.join(os.tmpdir(), "portfolio-node-test-data");
 process.env.NODE_ENV = "test";
@@ -33,8 +34,20 @@ test("GET /api/health returns service status", async () => {
   assert.equal(response.body.status, "ok");
   assert.equal(response.body.service, "portfolio-api");
   assert.ok(response.body.timestamp);
+  assert.equal(
+    response.body.notifications.mode,
+    process.env.CONTACT_NOTIFY_TO && process.env.RESEND_API_KEY ? "resend" : "disabled"
+  );
   assert.ok(response.headers["content-security-policy"]);
   assert.equal(response.headers["x-content-type-options"], "nosniff");
+});
+
+test("GET /api/ready reports storage readiness", async () => {
+  const response = await request(app).get("/api/ready");
+
+  assert.equal(response.status, 200);
+  assert.equal(response.body.status, "ready");
+  assert.equal(typeof response.body.dependencies.databaseReady, "boolean");
 });
 
 test("POST /api/contact rejects incomplete payload", async () => {
@@ -121,7 +134,7 @@ test("GET /api/version returns app version metadata", async () => {
 
   assert.equal(response.status, 200);
   assert.equal(response.body.success, true);
-  assert.ok(typeof response.body.version === "string");
+  assert.equal(response.body.version, packageJson.version);
   assert.ok(response.body.timestamp);
 });
 

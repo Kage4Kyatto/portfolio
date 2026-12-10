@@ -12,6 +12,18 @@ const LOCALE_LABELS = {
   es: "Español",
   pt: "Português"
 };
+const ACCESSIBILITY_ROUTES = [
+  "/index.html",
+  "/about.html",
+  "/projects.html",
+  "/services.html",
+  "/contact.html",
+  "/updates.html",
+  "/privacy.html",
+  "/blog/",
+  "/project-portfolio-platform.html",
+  "/project-testing-assignment.html"
+];
 
 const selectLocale = async (page, locale) => {
   await page.locator(".site-header").hover();
@@ -141,13 +153,15 @@ test("contact form submits successfully", async ({ page }) => {
   await expect(page.locator("#form-notice")).toContainText(/thanks|sent/i);
 });
 
-test("homepage has no serious accessibility violations", async ({ page }) => {
-  await page.goto("/index.html");
-  const accessibilityScanResults = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa"])
-    .analyze();
+test("core public pages have no serious accessibility violations", async ({ page }) => {
+  for (const route of ACCESSIBILITY_ROUTES) {
+    await page.goto(route);
+    const results = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa"])
+      .analyze();
 
-  expect(accessibilityScanResults.violations).toEqual([]);
+    expect(results.violations, `Accessibility violations on ${route}`).toEqual([]);
+  }
 });
 
 test("admin dashboard loads queue, audit, and performance panels", async ({ page, request }) => {
