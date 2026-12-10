@@ -194,23 +194,51 @@ test("project detail pages provide a visible link back to Projects", async ({ pa
   }
 });
 
-test("home splash reveals interactive controls promptly", async ({ page }) => {
+test("home splash plays once on each home-page visit", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 900 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/index.html");
 
+  const splash = page.locator(".home-splash");
+  const expectSinglePlayback = async () => {
+    const iterationCounts = await splash.evaluate((element) => ({
+      overlay: getComputedStyle(element).animationIterationCount,
+      sweep: getComputedStyle(element, "::after").animationIterationCount,
+      ring: getComputedStyle(element.querySelector(".home-splash__frame"), "::before").animationIterationCount,
+      wave: getComputedStyle(element.querySelector(".home-splash__frame"), "::after").animationIterationCount,
+      mark: getComputedStyle(element.querySelector(".home-splash__mark")).animationIterationCount
+    }));
+    expect(iterationCounts).toEqual({
+      overlay: "1",
+      sweep: "1",
+      ring: "1",
+      wave: "1",
+      mark: "1"
+    });
+  };
+
+  await expect(splash).toBeVisible();
+  await expectSinglePlayback();
   const selector = page.locator(".lang-toggle__button");
-  await expect(selector).toBeVisible({ timeout: 1500 });
+  await expect(selector).toBeVisible({ timeout: 2200 });
   await selector.click();
   await expect(selector).toHaveAttribute("aria-expanded", "true");
   await expect.poll(() =>
     page.evaluate(() => document.body.classList.contains("splash-complete"))
   ).toBe(true);
+
+  await page.goto("/about.html");
+  await page.goBack();
+  await expect(page).toHaveURL(/\/index\.html$/);
+  await expect(splash).toBeVisible();
+  await expectSinglePlayback();
+  await expect(page.locator(".lang-toggle__button")).toBeVisible({ timeout: 2200 });
 });
 
 test("desktop header keeps language visible while links stay hidden at rest", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 900 });
   await page.goto("/index.html");
-  await expect(page.locator(".lang-toggle")).toBeVisible({ timeout: 1500 });
+  await expect(page.locator(".lang-toggle")).toBeVisible({ timeout: 2200 });
   await page.mouse.move(1000, 500);
   await expect(page.locator('.nav-links a[href="/about.html"]').locator("xpath=..")).toBeHidden();
 

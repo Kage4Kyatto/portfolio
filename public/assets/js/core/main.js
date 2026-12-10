@@ -16,7 +16,7 @@ const DEFAULT_EN_LOCALE = {
   menu_en: "EN",
   menu_nl: "NL"
 };
-const SPLASH_DURATION_MS = 850;
+const SPLASH_DURATION_MS = 1350;
 const TELEMETRY_DEDUPE_WINDOW_MS = 5000;
 const telemetryLastSent = new Map();
 const DEV_LIVE_RELOAD_MIN_GAP_MS = 800;
@@ -28,6 +28,8 @@ const GITHUB_REPOSITORY = "Kage4Kyatto/portfolio";
 const GITHUB_COMMITS_URL = `https://api.github.com/repos/${GITHUB_REPOSITORY}/commits?per_page=5`;
 let activeLocaleDictionary = {};
 let latestSiteCommit = null;
+let homeSplashOverflow = null;
+let homeSplashFallbackTimeout = null;
 
 window.portfolioLocaleData = {
   locale: document.documentElement.lang || "en",
@@ -183,14 +185,32 @@ const loadSiteCommitFeed = async () => {
 
 ensureSkipLink();
 
-const setupHomeSplashState = () => {
+const setupHomeSplashState = (replay = false) => {
   if (!document.body.classList.contains("home-page")) {
     return;
   }
 
   const rootEl = document.documentElement;
-  const previousRootOverflow = rootEl.style.overflow;
-  const previousBodyOverflow = document.body.style.overflow;
+  if (!homeSplashOverflow) {
+    homeSplashOverflow = {
+      root: rootEl.style.overflow,
+      body: document.body.style.overflow
+    };
+  }
+
+  if (replay) {
+    document.body.classList.remove("splash-complete");
+    if (homeSplashFallbackTimeout !== null) {
+      window.clearTimeout(homeSplashFallbackTimeout);
+      homeSplashFallbackTimeout = null;
+    }
+
+    const existingSplash = document.querySelector(".home-splash");
+    if (existingSplash) {
+      existingSplash.replaceWith(existingSplash.cloneNode(true));
+    }
+  }
+
   rootEl.style.overflow = "hidden";
   document.body.style.overflow = "hidden";
 
@@ -198,8 +218,8 @@ const setupHomeSplashState = () => {
   const splash = document.querySelector(".home-splash");
 
   if (!splash || prefersReducedMotion) {
-    rootEl.style.overflow = previousRootOverflow;
-    document.body.style.overflow = previousBodyOverflow;
+    rootEl.style.overflow = homeSplashOverflow.root;
+    document.body.style.overflow = homeSplashOverflow.body;
     document.body.classList.add("splash-complete");
     return;
   }
@@ -210,10 +230,14 @@ const setupHomeSplashState = () => {
       return;
     }
     completed = true;
-    rootEl.style.overflow = previousRootOverflow;
-    document.body.style.overflow = previousBodyOverflow;
+    rootEl.style.overflow = homeSplashOverflow.root;
+    document.body.style.overflow = homeSplashOverflow.body;
     document.body.classList.add("splash-complete");
     splash.removeEventListener("animationend", onSplashAnimationEnd);
+    if (homeSplashFallbackTimeout !== null) {
+      window.clearTimeout(homeSplashFallbackTimeout);
+      homeSplashFallbackTimeout = null;
+    }
   };
 
   const onSplashAnimationEnd = (event) => {
@@ -223,10 +247,15 @@ const setupHomeSplashState = () => {
   };
 
   splash.addEventListener("animationend", onSplashAnimationEnd);
-  window.setTimeout(finishSplash, SPLASH_DURATION_MS + 350);
+  homeSplashFallbackTimeout = window.setTimeout(finishSplash, SPLASH_DURATION_MS + 350);
 };
 
 setupHomeSplashState();
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) {
+    setupHomeSplashState(true);
+  }
+});
 
 const ensureManifestLink = () => {
   if (document.querySelector("link[rel='manifest']")) {

@@ -1,5 +1,5 @@
 ﻿// Updated 2026-07-07
-const CACHE_NAME = "portfolio-cache-v5";
+const CACHE_NAME = "portfolio-cache-v6";
 const PRE_CACHE = [
   "/index.html",
   "/about.html",
