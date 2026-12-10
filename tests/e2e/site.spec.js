@@ -15,6 +15,7 @@ const LOCALE_LABELS = {
 const ACCESSIBILITY_ROUTES = [
   "/index.html",
   "/about.html",
+  "/my-page",
   "/projects.html",
   "/services.html",
   "/contact.html",
@@ -86,6 +87,12 @@ test("about portrait loads the optimized WebP asset", async ({ page }) => {
   await expect(portrait).toHaveJSProperty("naturalHeight", 960);
   await expect.poll(() => portrait.evaluate((image) => image.currentSrc))
     .toContain("soeraj-balak.webp");
+});
+
+test("personal hub displays the owner's name clearly", async ({ page }) => {
+  await page.goto("/my-page");
+
+  await expect(page.getByRole("heading", { level: 1, name: "Soeraj" })).toBeVisible();
 });
 
 test("language toggle changes locale label", async ({ page }) => {

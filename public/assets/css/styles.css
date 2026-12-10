@@ -792,6 +792,12 @@ main {
   text-wrap: balance;
 }
 
+.hero.my-page-hero h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
 .lead {
   color: #94a3b8;
   font-size: 1rem;
