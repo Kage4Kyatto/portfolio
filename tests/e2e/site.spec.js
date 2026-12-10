@@ -37,6 +37,17 @@ test("home page loads and nav works", async ({ page }) => {
   await expect(page.locator("main")).toBeVisible();
 });
 
+test("about portrait loads the optimized WebP asset", async ({ page }) => {
+  await page.goto("/about.html");
+
+  const portrait = page.locator(".about-photo");
+  await portrait.scrollIntoViewIfNeeded();
+  await expect(portrait).toHaveJSProperty("naturalWidth", 720);
+  await expect(portrait).toHaveJSProperty("naturalHeight", 960);
+  await expect.poll(() => portrait.evaluate((image) => image.currentSrc))
+    .toContain("soeraj-balak.webp");
+});
+
 test("language toggle changes locale label", async ({ page }) => {
   await page.goto("/index.html");
 
