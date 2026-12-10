@@ -521,7 +521,7 @@ if (fs.existsSync(REACT_DIST_PATH)) {
 
 app.get(
   "/my-page",
-  sendSeoHtmlFile(path.join(__dirname, "public", "my-page.html"), "/my-page.html")
+  sendSeoHtmlFile(path.join(__dirname, "public", "my-page.html"), "/my-page")
 );
 
 const setStaticCacheHeaders = (res, filePath) => {
@@ -565,10 +565,11 @@ app.use((req, res, next) => {
     return next();
   }
 
-  const canonicalPath = req.path === "/" ? "/index.html" : req.path;
-  const filePath = canonicalPath.endsWith("/")
-    ? path.join(__dirname, "public", canonicalPath, "index.html")
-    : path.join(__dirname, "public", canonicalPath);
+  const requestedPath = req.path === "/" ? "/index.html" : req.path;
+  const canonicalPath = requestedPath === "/my-page.html" ? "/my-page" : requestedPath;
+  const filePath = requestedPath.endsWith("/")
+    ? path.join(__dirname, "public", requestedPath, "index.html")
+    : path.join(__dirname, "public", requestedPath);
   const resolvedPath = path.resolve(filePath);
   const relativePath = path.relative(path.join(__dirname, "public"), resolvedPath);
 

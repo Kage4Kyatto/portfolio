@@ -141,6 +141,42 @@ test("production robots and sitemap use configured SITE_BASE_URL", async () => {
     assert.match(pageHtml, /<meta property="og:url" content="https:\/\/kage4kyatto\.github\.io\/project-portfolio-platform\.html"/);
     assert.match(pageHtml, /"url": "https:\/\/kage4kyatto\.github\.io\/project-portfolio-platform\.html"/);
     assert.doesNotMatch(pageHtml, /malicious\.invalid/);
+
+    for (const route of ["/my-page", "/my-page.html"]) {
+      const myPageResponse = await fetch(`http://127.0.0.1:${port}${route}`);
+      const myPageHtml = await myPageResponse.text();
+
+      assert.equal(myPageResponse.status, 200);
+      assert.match(myPageHtml, /<link rel="canonical" href="https:\/\/kage4kyatto\.github\.io\/my-page"/);
+      assert.match(myPageHtml, /<meta name="robots" content="noindex,nofollow"/);
+    }
+  } finally {
+    await stop();
+  }
+});
+
+test("production readiness returns 503 when PostgreSQL is unreachable", async () => {
+  const port = await getAvailablePort();
+  const env = {
+    ...process.env,
+    NODE_ENV: "production",
+    PORT: String(port),
+    SITE_BASE_URL: "https://portfolio.example.net",
+    PORTFOLIO_DATABASE_URL: "postgresql://portfolio:portfolio@127.0.0.1:1/portfolio",
+    ADMIN_USER: "admin",
+    ADMIN_PASS: "secret",
+    ADMIN_SESSION_SECRET: "test-production-session-secret"
+  };
+
+  const { stop } = await startServer(env);
+
+  try {
+    const response = await fetch(`http://127.0.0.1:${port}/api/ready`);
+    const body = await response.json();
+
+    assert.equal(response.status, 503);
+    assert.equal(body.status, "not_ready");
+    assert.equal(body.dependencies.databaseReady, false);
   } finally {
     await stop();
   }
