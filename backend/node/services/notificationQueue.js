@@ -45,6 +45,50 @@ const appendDeadLetter = async (entry) => {
   }
 };
 
+const sendResendNotification = async (payload) => {
+  const apiKey = String(process.env.RESEND_API_KEY || "").trim();
+  const notifyTo = String(process.env.CONTACT_NOTIFY_TO || "").trim();
+  const notifyFrom = String(process.env.CONTACT_NOTIFY_FROM || "").trim();
+
+  if (!apiKey || !notifyTo) {
+    return { skipped: true, reason: "Notification delivery is not configured" };
+  }
+
+  const name = String(payload.name || "Portfolio visitor");
+  const email = String(payload.email || "");
+  const subject = String(payload.subject || "New portfolio contact");
+  const message = String(payload.message || "");
+  const text = [
+    `Name: ${name}`,
+    `Email: ${email}`,
+    `Subject: ${subject}`,
+    "",
+    message
+  ].join("\n");
+
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      from: notifyFrom || "Portfolio Contact <onboarding@resend.dev>",
+      to: [notifyTo],
+      reply_to: email || undefined,
+      subject: `[Portfolio] ${subject}`,
+      text
+    })
+  });
+
+  if (!response.ok) {
+    const body = await response.text();
+    throw new Error(`Resend returned HTTP ${response.status}: ${body.slice(0, 500)}`);
+  }
+
+  return { sent: true };
+};
+
 const enqueueNotification = async (payload) => {
   const queue = await getNotificationQueue();
   queue.push({
@@ -82,26 +126,45 @@ const processQueue = async () => {
 
       const nextAttempts = Number(job.attempts || 0) + 1;
 
-      if (nextAttempts >= maxAttempts) {
-        queueMetrics.totalFailed++;
-        await appendDeadLetter({
-          ...job,
-          failedAt: new Date().toISOString(),
-          reason: "Max retry attempts reached"
-        });
+      try {
+        const result = await sendResendNotification(job.payload || {});
+        if (result.skipped) {
+          queueMetrics.totalFailed++;
+          await appendDeadLetter({
+            ...job,
+            failedAt: new Date().toISOString(),
+            reason: result.reason
+          });
+          continue;
+        }
+
+        queueMetrics.totalProcessed++;
         continue;
+      } catch (error) {
+        queueMetrics.totalFailed++;
+        queueMetrics.lastErrorAt = new Date().toISOString();
+        queueMetrics.lastErrorMessage = error?.message || "Unknown notification error";
+
+        if (nextAttempts >= maxAttempts) {
+          await appendDeadLetter({
+            ...job,
+            attempts: nextAttempts,
+            failedAt: new Date().toISOString(),
+            reason: queueMetrics.lastErrorMessage
+          });
+          continue;
+        }
+
+        const baseBackoff = Math.min(maxBackoffMs, retryDelayMs * 2 ** Math.max(0, nextAttempts - 1));
+        const jitter = Math.random() * 0.1 * baseBackoff;
+        const backoff = baseBackoff + jitter;
+
+        pending.push({
+          ...job,
+          attempts: nextAttempts,
+          nextAttemptAt: now + backoff
+        });
       }
-
-      // Add exponential backoff with jitter to prevent thundering herd
-      const baseBackoff = Math.min(maxBackoffMs, retryDelayMs * 2 ** Math.max(0, nextAttempts - 1));
-      const jitter = Math.random() * 0.1 * baseBackoff; // Â±5% jitter
-      const backoff = baseBackoff + jitter;
-
-      pending.push({
-        ...job,
-        attempts: nextAttempts,
-        nextAttemptAt: now + backoff
-      });
     }
 
     await saveNotificationQueue(pending);

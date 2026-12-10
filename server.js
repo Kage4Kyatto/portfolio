@@ -39,6 +39,7 @@ if (process.env.NODE_ENV === "production") {
   requireEnv("ADMIN_SESSION_SECRET");
   requireEnv("ADMIN_USER");
   requireEnv("SITE_BASE_URL");
+  requireEnv("PORTFOLIO_DATABASE_URL");
   if (!process.env.ADMIN_PASS && !process.env.ADMIN_PASS_HASH) {
     throw new Error("Set either ADMIN_PASS or ADMIN_PASS_HASH in production.");
   }
@@ -55,6 +56,7 @@ const blogRoutes = require("./backend/node/routes/blogRoutes");
 const { requireCloudflareAccess } = require("./backend/node/middleware/cloudflareAccessMiddleware");
 const { appendTelemetryEvent } = require("./backend/node/data/storage");
 const { initializeRateLimits, flushRateLimitsOnShutdown } = require("./backend/node/controllers/contactController");
+const { startNotificationWorker } = require("./backend/node/services/notificationQueue");
 const { recordRequest } = require("./backend/node/services/performanceMetrics");
 const packageJson = require("./package.json");
 
@@ -528,6 +530,7 @@ if (require.main === module) {
   const server = app.listen(PORT, () => {
     console.log(`Portfolio server running on http://localhost:${PORT}`);
   });
+  startNotificationWorker();
   let isShuttingDown = false;
 
   const handleShutdown = async () => {

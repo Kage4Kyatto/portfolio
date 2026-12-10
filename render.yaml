@@ -8,10 +8,26 @@ services:
     autoDeploy: true
     envVars:
       - key: NODE_VERSION
-        value: 20
+        value: 22
+      - key: NODE_ENV
+        value: production
       - key: ADMIN_USER
-        value: admin
+        sync: false
       - key: ADMIN_PASS
+        sync: false
+      - key: ADMIN_PASS_HASH
+        sync: false
+      - key: ADMIN_SESSION_SECRET
+        generateValue: true
+      - key: SITE_BASE_URL
+        sync: false
+      - key: PORTFOLIO_DATABASE_URL
+        sync: false
+      - key: CONTACT_NOTIFY_TO
+        sync: false
+      - key: CONTACT_NOTIFY_FROM
+        sync: false
+      - key: RESEND_API_KEY
         sync: false
       - key: PORT
         value: 10000

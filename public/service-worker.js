@@ -1,11 +1,13 @@
 ﻿// Updated 2026-07-07
-const CACHE_NAME = "portfolio-cache-v4";
+const CACHE_NAME = "portfolio-cache-v5";
 const PRE_CACHE = [
   "/index.html",
   "/about.html",
   "/projects.html",
   "/services.html",
   "/contact.html",
+  "/404.html",
+  "/500.html",
   "/assets/css/styles.css",
   "/assets/js/core/main.js",
   "/favicon.svg"

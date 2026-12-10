@@ -87,7 +87,8 @@ test("production robots and sitemap use configured SITE_BASE_URL", async () => {
     ...process.env,
     NODE_ENV: "production",
     PORT: String(port),
-    SITE_BASE_URL: "https://portfolio.example.com",
+    SITE_BASE_URL: "https://kage4kyatto.github.io",
+    PORTFOLIO_DATABASE_URL: "postgresql://portfolio:portfolio@127.0.0.1:5432/portfolio",
     ADMIN_USER: "admin",
     ADMIN_PASS: "secret",
     ADMIN_SESSION_SECRET: "test-production-session-secret"
@@ -104,7 +105,7 @@ test("production robots and sitemap use configured SITE_BASE_URL", async () => {
     const robotsText = await robotsResponse.text();
 
     assert.equal(robotsResponse.status, 200);
-    assert.match(robotsText, /Sitemap:\s+https:\/\/portfolio\.example\.com\/sitemap\.xml/);
+    assert.match(robotsText, /Sitemap:\s+https:\/\/kage4kyatto\.github\.io\/sitemap\.xml/);
     assert.doesNotMatch(robotsText, /attacker\.invalid/);
 
     const sitemapResponse = await fetch(`http://127.0.0.1:${port}/sitemap.xml`, {
@@ -115,7 +116,7 @@ test("production robots and sitemap use configured SITE_BASE_URL", async () => {
     const sitemapText = await sitemapResponse.text();
 
     assert.equal(sitemapResponse.status, 200);
-    assert.match(sitemapText, /<loc>https:\/\/portfolio\.example\.com\/index\.html<\/loc>/);
+    assert.match(sitemapText, /<loc>https:\/\/kage4kyatto\.github\.io\/index\.html<\/loc>/);
     assert.doesNotMatch(sitemapText, /evil\.invalid/);
   } finally {
     await stop();

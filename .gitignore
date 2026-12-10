@@ -6,5 +6,6 @@ dist-tools/
 test-results/*
 !test-results/.gitkeep
 .tmp/
+.lighthouseci/
 backend/php/data/*.json
 !backend/php/data/.gitkeep

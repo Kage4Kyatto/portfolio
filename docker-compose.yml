@@ -31,7 +31,11 @@ services:
       ADMIN_SESSION_SECRET: ${ADMIN_SESSION_SECRET}
       ADMIN_USER: ${ADMIN_USER}
       ADMIN_PASS_HASH: ${ADMIN_PASS_HASH}
+      SITE_BASE_URL: ${SITE_BASE_URL:-http://localhost:3000}
       PORTFOLIO_DATABASE_URL: ${PORTFOLIO_DATABASE_URL:-}
+      CONTACT_NOTIFY_TO: ${CONTACT_NOTIFY_TO:-}
+      CONTACT_NOTIFY_FROM: ${CONTACT_NOTIFY_FROM:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
       SENTRY_DSN: ${SENTRY_DSN:-}
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]

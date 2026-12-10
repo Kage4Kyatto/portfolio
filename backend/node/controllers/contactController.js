@@ -9,6 +9,7 @@ const {
 } = require("../data/storage");
 const { sanitizeText, sanitizeEmail, sanitizeObject } = require("../utils/sanitize");
 const getClientIp = require("../utils/getClientIp");
+const { enqueueNotification } = require("../services/notificationQueue");
 
 const CONTACT_RATE_LIMIT_WINDOW_MS = Number(process.env.CONTACT_RATE_LIMIT_WINDOW_MS || 15 * 60 * 1000);
 const CONTACT_RATE_LIMIT_MAX = Number(process.env.CONTACT_RATE_LIMIT_MAX || 8);
@@ -287,6 +288,17 @@ const submitContact = async (req, res) => {
       payloadFingerprint,
       responsePayload,
       ttlMs: IDEMPOTENCY_TTL_MS
+    });
+
+    await enqueueNotification({
+      name: sanitizedName,
+      email: sanitizedEmail,
+      subject: sanitizedSubject,
+      message: sanitizedMessage,
+      createdAt: newMessage.createdAt,
+      ip: getClientIp(req)
+    }).catch((error) => {
+      console.error("[NotificationQueue] Failed to enqueue contact notification:", error);
     });
 
     return res.status(201).json(responsePayload);

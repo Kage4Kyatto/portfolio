@@ -1,5 +1,5 @@
 ﻿// Updated 2026-07-07
-const rateLimit = require("express-rate-limit");
+const { rateLimit } = require("express-rate-limit");
 const getClientIp = require("./getClientIp");
 
 const createLimiter = (options = {}) => {
