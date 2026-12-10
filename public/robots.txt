@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin.html
+Disallow: /my-page
+Disallow: /api/
 
 Sitemap: https://kage4kyatto.github.io/portfolio/sitemap.xml

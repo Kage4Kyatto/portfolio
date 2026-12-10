@@ -504,7 +504,7 @@ const buildSitemapXml = (baseUrl) => {
 app.get("/robots.txt", (req, res) => {
   const baseUrl = getBaseUrl(req);
   res.type("text/plain");
-  res.send(`User-agent: *\nAllow: /\nDisallow: /admin.html\nDisallow: /my-page\n\nSitemap: ${baseUrl}/sitemap.xml\n`);
+  res.send(`User-agent: *\nAllow: /\nDisallow: /admin.html\nDisallow: /my-page\nDisallow: /api/\n\nSitemap: ${baseUrl}/sitemap.xml\n`);
 });
 
 app.get("/sitemap.xml", (req, res) => {

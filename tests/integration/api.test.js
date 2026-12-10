@@ -144,6 +144,15 @@ test("GET /robots.txt includes sitemap directive", async () => {
 
   assert.equal(response.status, 200);
   assert.match(response.text, /Sitemap:\s+http:\/\/127\.0\.0\.1:\d+\/sitemap\.xml/);
+  assert.match(response.text, /Disallow: \/admin\.html/);
+  assert.match(response.text, /Disallow: \/my-page/);
+  assert.match(response.text, /Disallow: \/api\//);
+
+  const staticRobots = fs.readFileSync(path.join(__dirname, "..", "..", "public", "robots.txt"), "utf8");
+  assert.match(staticRobots, /Sitemap:\s+https:\/\/kage4kyatto\.github\.io\/portfolio\/sitemap\.xml/);
+  assert.match(staticRobots, /Disallow: \/admin\.html/);
+  assert.match(staticRobots, /Disallow: \/my-page/);
+  assert.match(staticRobots, /Disallow: \/api\//);
 });
 
 test("GET /sitemap.xml contains lastmod tags", async () => {
@@ -151,6 +160,31 @@ test("GET /sitemap.xml contains lastmod tags", async () => {
 
   assert.equal(response.status, 200);
   assert.match(response.text, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
+  assert.match(response.text, /<loc>http:\/\/127\.0\.0\.1:\d+\/privacy\.html<\/loc>/);
+  assert.match(response.text, /<loc>http:\/\/127\.0\.0\.1:\d+\/project-testing-assignment\.html<\/loc>/);
+  assert.doesNotMatch(response.text, /\/(?:admin\.html|my-page)(?:<\/loc>|\/)/);
+
+  const expectedRoutes = [
+    "/index.html",
+    "/about.html",
+    "/projects.html",
+    "/services.html",
+    "/contact.html",
+    "/blog/",
+    "/updates.html",
+    "/privacy.html",
+    "/project-portfolio-platform.html",
+    "/project-testing-assignment.html"
+  ];
+  const dynamicRoutes = Array.from(response.text.matchAll(/<loc>(.*?)<\/loc>/g), (match) => new URL(match[1]).pathname);
+  assert.deepEqual(dynamicRoutes, expectedRoutes);
+
+  const staticSitemap = fs.readFileSync(path.join(__dirname, "..", "..", "public", "sitemap.xml"), "utf8");
+  assert.match(staticSitemap, /<loc>https:\/\/kage4kyatto\.github\.io\/portfolio\/privacy\.html<\/loc>/);
+  assert.match(staticSitemap, /<lastmod>2026-12-10<\/lastmod>/);
+  assert.doesNotMatch(staticSitemap, /\/(?:admin\.html|my-page)(?:<\/loc>|\/)/);
+  const staticRoutes = Array.from(staticSitemap.matchAll(/<loc>https:\/\/kage4kyatto\.github\.io\/portfolio(\/.*?)<\/loc>/g), (match) => match[1]);
+  assert.deepEqual(staticRoutes, expectedRoutes);
 });
 
 test("GET /api/openapi.json returns OpenAPI spec", async () => {

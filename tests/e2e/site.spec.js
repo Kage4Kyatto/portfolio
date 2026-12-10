@@ -237,6 +237,16 @@ test("footer privacy and transparency section links to visitor resources", async
   await expect(section.getByRole("link", { name: /robots/i })).toHaveCount(0);
 });
 
+test("privacy page explains data handling and provides a contact link", async ({ page }) => {
+  await page.goto("/privacy.html");
+
+  await expect(page.getByRole("heading", { level: 1, name: "Privacy information" })).toBeVisible();
+  await expect(page.getByText(/name, email address, subject, and message/i)).toBeVisible();
+  await expect(page.getByText(/latest 1,000 events/i)).toBeVisible();
+  await expect(page.getByText(/does not use advertising cookies/i)).toBeVisible();
+  await expect(page.getByRole("link", { name: /contact page/i })).toHaveAttribute("href", "/contact.html");
+});
+
 test("all site pages use the latest commit date", async ({ page }) => {
   await mockLatestCommits(page, [{
     sha: "abcdef0123456789abcdef0123456789abcdef01",
