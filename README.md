@@ -61,7 +61,7 @@ A production-oriented portfolio platform with a public multi-page frontend, secu
 - Production runtime (Node): use `npm start`; Express serves `public/` and the API under `/api`.
 - Optional PHP runtime: `php -S localhost:8000 -t public` serves the PHP endpoints in `public/api/*.php`.
 - GitHub Pages can serve static files only and cannot provide the production API, admin, or PostgreSQL-backed features. Use the Node deployment for the complete application.
-- The updates page combines its translated curated changelog with the five latest public commits fetched from GitHub whenever the page loads.
+- All pages derive their visible update date and `last-updated` metadata from the newest public GitHub commit, cached in the browser for five minutes; the updates page also lists the five latest commits alongside its curated changelog.
 - The frontend retains PHP endpoint compatibility for PHP-based local testing.
 
 ## Run Locally

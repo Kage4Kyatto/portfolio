@@ -128,6 +128,7 @@
   "updates_commits_loading": "Cargando los commits recientes...",
   "updates_commits_empty": "No se encontraron commits recientes.",
   "updates_commits_error": "No se pudieron cargar los últimos commits.",
+  "updates_commits_stale": "Se muestran los commits guardados; no se pudieron actualizar.",
   "updates_commits_github_link": "Ver el historial de commits en GitHub.",
   "updates_card_01_title": "Límites de confianza de proxy reforzados por defecto",
   "updates_card_01_desc": "El manejo de IP del cliente ahora ignora headers reenviados salvo que se habiliten de forma explícita, reduciendo el riesgo de suplantación para límites de tasa y bloqueos de admin.",

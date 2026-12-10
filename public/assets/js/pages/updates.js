@@ -1,10 +1,8 @@
 (() => {
   const REPOSITORY = "Kage4Kyatto/portfolio";
-  const API_URL = `https://api.github.com/repos/${REPOSITORY}/commits?per_page=5`;
   const HISTORY_URL = `https://github.com/${REPOSITORY}/commits/main`;
   const feed = document.getElementById("recent-commits");
   const status = document.getElementById("recent-commits-status");
-  const latestCommitDate = document.getElementById("latest-commit-date");
 
   if (!feed || !status) {
     return;
@@ -12,7 +10,7 @@
 
   let state = "loading";
   let commits = [];
-  let dictionary = {};
+  let dictionary = window.portfolioLocaleData?.dictionary || {};
 
   const translated = (key, fallback) => dictionary[key] || fallback;
 
@@ -20,14 +18,15 @@
     const messages = {
       loading: ["updates_commits_loading", "Loading recent commits..."],
       empty: ["updates_commits_empty", "No recent commits were found."],
-      error: ["updates_commits_error", "Couldn't load the latest commits."]
+      error: ["updates_commits_error", "Couldn't load the latest commits."],
+      stale: ["updates_commits_stale", "Showing saved commits; the latest refresh failed."]
     };
     const [key, fallback] = messages[state] || messages.loading;
 
     status.replaceChildren(document.createTextNode(translated(key, fallback)));
     status.hidden = state === "ready";
 
-    if (state === "error") {
+    if (state === "error" || state === "stale") {
       status.append(document.createTextNode(" "));
       const historyLink = document.createElement("a");
       historyLink.href = HISTORY_URL;
@@ -70,87 +69,31 @@
     feed.setAttribute("aria-busy", "false");
   };
 
-  const renderLatestCommitDate = () => {
-    if (!latestCommitDate) {
-      return;
+  const applyFeed = (snapshot) => {
+    state = snapshot?.state || "error";
+    commits = Array.isArray(snapshot?.commits) ? snapshot.commits : [];
+
+    if (commits.length) {
+      renderCommits();
+    } else {
+      feed.replaceChildren();
+      feed.setAttribute("aria-busy", state === "loading" ? "true" : "false");
     }
 
-    if (!commits.length) {
-      latestCommitDate.textContent = translated(
-        "updates_live_note",
-        "Latest commits refresh when you visit this page."
-      );
-      return;
-    }
-
-    const date = new Date(commits[0].date);
-    const locale = document.documentElement.lang || "en";
-    const formatter = new Intl.DateTimeFormat(locale, {
-      dateStyle: "long",
-      timeZone: "UTC"
-    });
-    latestCommitDate.textContent = `${translated("updates_date_label", "Updated")} ${formatter.format(date)}`;
-
-    const metadata = document.querySelector('meta[name="last-updated"]');
-    if (metadata) {
-      metadata.setAttribute("content", date.toISOString().slice(0, 10));
-    }
+    renderStatus();
   };
+
+  window.addEventListener("portfolio:commit-feed-updated", (event) => {
+    applyFeed(event.detail);
+  });
 
   window.addEventListener("portfolio:locale-changed", (event) => {
     dictionary = event.detail?.dictionary || {};
-    if (state === "ready") {
+    if (commits.length) {
       renderCommits();
     }
-    renderLatestCommitDate();
     renderStatus();
   });
 
-  renderLatestCommitDate();
-  renderStatus();
-
-  const controller = new AbortController();
-  const requestTimeout = window.setTimeout(() => controller.abort(), 8000);
-
-  fetch(API_URL, {
-    headers: { Accept: "application/vnd.github+json" },
-    cache: "no-cache",
-    signal: controller.signal
-  })
-    .then((response) => {
-      if (!response.ok) {
-        throw new Error(`GitHub returned HTTP ${response.status}`);
-      }
-      return response.json();
-    })
-    .then((payload) => {
-      if (!Array.isArray(payload)) {
-        throw new Error("GitHub returned an invalid commit list.");
-      }
-
-      commits = payload.slice(0, 5).map((entry) => {
-        const sha = String(entry.sha || "").trim();
-        const title = String(entry.commit?.message || "").split(/\r?\n/, 1)[0].trim();
-        const date = String(entry.commit?.committer?.date || entry.commit?.author?.date || "").trim();
-
-        if (!/^[a-f0-9]{7,40}$/i.test(sha) || !title || !Number.isFinite(Date.parse(date))) {
-          throw new Error("GitHub returned an invalid commit.");
-        }
-
-        return { sha, title, date };
-      });
-
-      state = commits.length ? "ready" : "empty";
-      renderCommits();
-      renderLatestCommitDate();
-      renderStatus();
-    })
-    .catch((error) => {
-      console.error("Unable to load recent GitHub commits.", error);
-      state = "error";
-      feed.setAttribute("aria-busy", "false");
-      renderLatestCommitDate();
-      renderStatus();
-    })
-    .finally(() => window.clearTimeout(requestTimeout));
+  applyFeed(window.portfolioCommitFeed || { state: "loading", commits: [] });
 })();

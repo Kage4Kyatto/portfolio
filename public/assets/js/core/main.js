@@ -22,6 +22,18 @@ const telemetryLastSent = new Map();
 const DEV_LIVE_RELOAD_MIN_GAP_MS = 800;
 const IS_LOCAL_ORIGIN = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
 const DEV_RELOAD_QUERY_FLAG = "devReload";
+const COMMIT_FEED_CACHE_KEY = "portfolio.commit-feed.v1";
+const COMMIT_FEED_CACHE_TTL_MS = 5 * 60 * 1000;
+const GITHUB_REPOSITORY = "Kage4Kyatto/portfolio";
+const GITHUB_COMMITS_URL = `https://api.github.com/repos/${GITHUB_REPOSITORY}/commits?per_page=5`;
+let activeLocaleDictionary = {};
+let latestSiteCommit = null;
+
+window.portfolioLocaleData = {
+  locale: document.documentElement.lang || "en",
+  dictionary: activeLocaleDictionary
+};
+window.portfolioCommitFeed = { state: "loading", commits: [] };
 
 const normalizeLocale = (value) => {
   const requested = String(value || "").trim().toLowerCase();
@@ -56,6 +68,117 @@ const ensureSkipLink = () => {
   skipLink.href = `#${mainEl.id}`;
   skipLink.textContent = "Skip to content";
   document.body.insertBefore(skipLink, document.body.firstChild);
+};
+
+const normalizeCommitFeed = (entries) => {
+  if (!Array.isArray(entries)) {
+    throw new Error("GitHub returned an invalid commit list.");
+  }
+
+  return entries.slice(0, 5).map((entry) => {
+    const sha = String(entry.sha || "").trim();
+    const title = String(entry.title || entry.commit?.message || "").split(/\r?\n/, 1)[0].trim();
+    const date = String(entry.date || entry.commit?.committer?.date || entry.commit?.author?.date || "").trim();
+
+    if (!/^[a-f0-9]{7,40}$/i.test(sha) || !title || !Number.isFinite(Date.parse(date))) {
+      throw new Error("GitHub returned an invalid commit.");
+    }
+
+    return { sha, title, date };
+  });
+};
+
+const updateSiteLastUpdated = () => {
+  if (!latestSiteCommit) {
+    return;
+  }
+
+  const date = new Date(latestSiteCommit.date);
+  const formattedDate = new Intl.DateTimeFormat(document.documentElement.lang || "en", {
+    dateStyle: "long",
+    timeZone: "UTC"
+  }).format(date);
+  const label = activeLocaleDictionary.updates_date_label || "Updated";
+  const isoDate = date.toISOString().slice(0, 10);
+
+  document.querySelectorAll(".page-update-note").forEach((element) => {
+    element.textContent = `${label} ${formattedDate}`;
+  });
+  document.querySelectorAll('meta[name="last-updated"]').forEach((element) => {
+    element.setAttribute("content", isoDate);
+  });
+};
+
+const publishCommitFeed = (state, commits, stale = false) => {
+  window.portfolioCommitFeed = { state, commits, stale };
+  latestSiteCommit = commits[0] || null;
+  updateSiteLastUpdated();
+  window.dispatchEvent(new CustomEvent("portfolio:commit-feed-updated", {
+    detail: window.portfolioCommitFeed
+  }));
+};
+
+const readCachedCommitFeed = () => {
+  try {
+    const raw = localStorage.getItem(COMMIT_FEED_CACHE_KEY);
+    if (!raw) {
+      return null;
+    }
+
+    const cached = JSON.parse(raw);
+    if (!cached || !Number.isFinite(cached.cachedAt) || !Array.isArray(cached.commits)) {
+      return null;
+    }
+
+    return {
+      cachedAt: cached.cachedAt,
+      commits: normalizeCommitFeed(cached.commits)
+    };
+  } catch (error) {
+    console.warn("Ignoring invalid cached commit feed.", error);
+    return null;
+  }
+};
+
+const loadSiteCommitFeed = async () => {
+  const cached = readCachedCommitFeed();
+  if (cached) {
+    const isFresh = Date.now() - cached.cachedAt < COMMIT_FEED_CACHE_TTL_MS;
+    publishCommitFeed(isFresh ? (cached.commits.length ? "ready" : "empty") : "loading", cached.commits, !isFresh);
+    if (isFresh) {
+      return;
+    }
+  }
+
+  const controller = new AbortController();
+  const requestTimeout = window.setTimeout(() => controller.abort(), 8000);
+
+  try {
+    const response = await fetch(GITHUB_COMMITS_URL, {
+      headers: { Accept: "application/vnd.github+json" },
+      cache: "no-cache",
+      signal: controller.signal
+    });
+    if (!response.ok) {
+      throw new Error(`GitHub returned HTTP ${response.status}`);
+    }
+
+    const commits = normalizeCommitFeed(await response.json());
+    try {
+      localStorage.setItem(COMMIT_FEED_CACHE_KEY, JSON.stringify({
+        cachedAt: Date.now(),
+        commits
+      }));
+    } catch (error) {
+      console.warn("Unable to cache the GitHub commit feed.", error);
+    }
+    publishCommitFeed(commits.length ? "ready" : "empty", commits);
+  } catch (error) {
+    console.error("Unable to refresh the GitHub commit feed.", error);
+    publishCommitFeed(cached?.commits.length ? "stale" : "error", cached?.commits || [], Boolean(cached));
+  } finally {
+    window.clearTimeout(requestTimeout);
+  }
 };
 
 ensureSkipLink();
@@ -212,6 +335,8 @@ const sendTelemetry = (eventName) => {
 };
 
 const applyLocale = (locale, dictionary) => {
+  activeLocaleDictionary = dictionary;
+  window.portfolioLocaleData = { locale, dictionary };
   const languageLabel = document.querySelector(".lang-toggle__label");
   const languageButton = document.querySelector(".lang-toggle__button");
 
@@ -230,6 +355,7 @@ const applyLocale = (locale, dictionary) => {
   });
 
   document.documentElement.setAttribute("lang", locale);
+  updateSiteLastUpdated();
 
   document.querySelectorAll("[data-i18n]").forEach((element) => {
     const key = element.getAttribute("data-i18n");
@@ -421,6 +547,7 @@ ensureManifestLink();
 setupDevLiveReload();
 registerServiceWorker();
 setupLanguageToggle();
+window.setTimeout(loadSiteCommitFeed, 0);
 sendTelemetry("pageview");
 
 if (menuButton && navLinks) {

@@ -128,6 +128,7 @@
   "updates_commits_loading": "Recente commits laden...",
   "updates_commits_empty": "Er zijn geen recente commits gevonden.",
   "updates_commits_error": "De nieuwste commits konden niet worden geladen.",
+  "updates_commits_stale": "Opgeslagen commits worden getoond; vernieuwen is niet gelukt.",
   "updates_commits_github_link": "Bekijk de commitgeschiedenis op GitHub.",
   "updates_card_01_title": "Proxy-vertrouwensgrenzen standaard aangescherpt",
   "updates_card_01_desc": "De client-IP-afhandeling negeert nu doorgestuurde headers tenzij dit expliciet is ingeschakeld, waardoor spoofingrisico voor rate limits en admin-lockouts afneemt.",

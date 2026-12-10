@@ -24,6 +24,23 @@ const ACCESSIBILITY_ROUTES = [
   "/project-portfolio-platform.html",
   "/project-testing-assignment.html"
 ];
+const SITE_DATE_ROUTES = [
+  "/index.html",
+  "/about.html",
+  "/projects.html",
+  "/services.html",
+  "/contact.html",
+  "/admin.html",
+  "/my-page.html",
+  "/privacy.html",
+  "/updates.html",
+  "/project-portfolio-platform.html",
+  "/project-testing-assignment.html",
+  "/404.html",
+  "/500.html",
+  "/blog/index.html"
+];
+const TEST_COMMIT_STORAGE_KEY = "portfolio.test.commit-feed";
 
 const selectLocale = async (page, locale) => {
   await page.locator(".site-header").hover();
@@ -31,18 +48,25 @@ const selectLocale = async (page, locale) => {
   await page.locator(`.lang-toggle__option[data-locale="${locale}"]`).click();
 };
 
-const mockLatestCommits = (page, commits = []) => page.addInitScript((mockCommits) => {
-  const originalFetch = window.fetch.bind(window);
-  window.fetch = (input, options) => {
-    if (String(input).startsWith("https://api.github.com/repos/Kage4Kyatto/portfolio/commits")) {
-      return Promise.resolve(new Response(JSON.stringify(mockCommits), {
-        status: 200,
-        headers: { "content-type": "application/json" }
-      }));
-    }
-    return originalFetch(input, options);
-  };
-}, commits);
+const mockLatestCommits = (page, commits = []) => page.addInitScript(
+  ({ storageKey, mockCommits }) => localStorage.setItem(storageKey, JSON.stringify(mockCommits)),
+  { storageKey: TEST_COMMIT_STORAGE_KEY, mockCommits: commits }
+);
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript((storageKey) => {
+    const originalFetch = window.fetch.bind(window);
+    window.fetch = (input, options) => {
+      if (String(input).startsWith("https://api.github.com/repos/Kage4Kyatto/portfolio/commits")) {
+        return Promise.resolve(new Response(localStorage.getItem(storageKey) || "[]", {
+          status: 200,
+          headers: { "content-type": "application/json" }
+        }));
+      }
+      return originalFetch(input, options);
+    };
+  }, TEST_COMMIT_STORAGE_KEY);
+});
 
 test("home page loads and nav works", async ({ page }) => {
   await page.goto("/index.html");
@@ -136,6 +160,22 @@ test("updates page displays the latest commits from GitHub", async ({ page }) =>
 
   await selectLocale(page, "nl");
   await expect(latestDate).toHaveText("Bijgewerkt 9 december 2026");
+});
+
+test("all site pages use the latest commit date", async ({ page }) => {
+  await mockLatestCommits(page, [{
+    sha: "abcdef0123456789abcdef0123456789abcdef01",
+    commit: {
+      message: "Site-wide date test",
+      committer: { date: "2026-12-09T12:00:00Z" }
+    }
+  }]);
+
+  for (const route of SITE_DATE_ROUTES) {
+    await page.goto(route);
+    await expect(page.locator(".page-update-note")).toHaveText("Updated December 9, 2026");
+    await expect(page.locator('meta[name="last-updated"]')).toHaveAttribute("content", "2026-12-09");
+  }
 });
 
 test("home splash reveals interactive controls promptly", async ({ page }) => {

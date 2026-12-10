@@ -64,6 +64,18 @@ const selectLocale = async (page, locale) => {
     }
 
     try {
+      await page.addInitScript(() => {
+        const originalFetch = window.fetch.bind(window);
+        window.fetch = (input, options) => {
+          if (String(input).startsWith("https://api.github.com/repos/Kage4Kyatto/portfolio/commits")) {
+            return Promise.resolve(new Response("[]", {
+              status: 200,
+              headers: { "content-type": "application/json" }
+            }));
+          }
+          return originalFetch(input, options);
+        };
+      });
       await page.goto(`${base}${route}`, { waitUntil: "domcontentloaded" });
     } catch {
       failures.push({ route, locale: "n/a", reason: "page-load-failed" });
