@@ -38,8 +38,12 @@ const requireEnv = (name) => {
 if (process.env.NODE_ENV === "production") {
   requireEnv("ADMIN_SESSION_SECRET");
   requireEnv("ADMIN_USER");
-  requireEnv("SITE_BASE_URL");
-  requireEnv("PORTFOLIO_DATABASE_URL");
+  if (!String(process.env.SITE_BASE_URL || process.env.RENDER_EXTERNAL_URL || "").trim()) {
+    throw new Error("Set SITE_BASE_URL or use a hosting-provided RENDER_EXTERNAL_URL in production.");
+  }
+  if (!String(process.env.PORTFOLIO_DATABASE_URL || process.env.DATABASE_URL || "").trim()) {
+    throw new Error("Missing required environment variable: PORTFOLIO_DATABASE_URL or DATABASE_URL");
+  }
   if (!process.env.ADMIN_PASS && !process.env.ADMIN_PASS_HASH) {
     throw new Error("Set either ADMIN_PASS or ADMIN_PASS_HASH in production.");
   }
@@ -69,7 +73,7 @@ const TRUST_PROXY = String(process.env.TRUST_PROXY || "").trim();
 const JSON_BODY_LIMIT = process.env.JSON_BODY_LIMIT || "100kb";
 const URLENCODED_BODY_LIMIT = process.env.URLENCODED_BODY_LIMIT || "50kb";
 const MAX_TELEMETRY_PATH_LENGTH = Number(process.env.MAX_TELEMETRY_PATH_LENGTH || 2048);
-const SITE_BASE_URL = String(process.env.SITE_BASE_URL || "").trim();
+const SITE_BASE_URL = String(process.env.SITE_BASE_URL || process.env.RENDER_EXTERNAL_URL || "").trim();
 
 let canonicalSiteBaseUrl = "";
 if (SITE_BASE_URL) {

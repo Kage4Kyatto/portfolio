@@ -6,6 +6,7 @@ services:
     buildCommand: npm ci
     startCommand: npm start
     autoDeploy: true
+    healthCheckPath: /api/ready
     envVars:
       - key: NODE_VERSION
         value: 22
@@ -19,8 +20,6 @@ services:
         sync: false
       - key: ADMIN_SESSION_SECRET
         generateValue: true
-      - key: SITE_BASE_URL
-        sync: false
       - key: PORTFOLIO_DATABASE_URL
         sync: false
       - key: CONTACT_NOTIFY_TO

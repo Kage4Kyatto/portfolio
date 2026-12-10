@@ -18,14 +18,16 @@ The included `render.yaml` configures the Node.js production service. It does no
 3. Set the required service variables:
    - `ADMIN_USER`
    - Either `ADMIN_PASS` or `ADMIN_PASS_HASH`
-   - `SITE_BASE_URL` as the deployed site's origin, for example `https://portfolio.example.net` (do not include a path prefix)
-   - `PORTFOLIO_DATABASE_URL` as the PostgreSQL connection URL
+   - `PORTFOLIO_DATABASE_URL` or `DATABASE_URL` as the PostgreSQL connection URL
 4. Configure notification delivery if needed:
    - `CONTACT_NOTIFY_TO`
    - `CONTACT_NOTIFY_FROM`
    - `RESEND_API_KEY`
 
 The service generates `ADMIN_SESSION_SECRET`. Keep database credentials and mail API keys in the provider's secret environment-variable settings, not in the repository.
+Render supplies `RENDER_EXTERNAL_URL` at runtime, which the app uses for canonical, Open Graph, robots, and sitemap URLs unless you set `SITE_BASE_URL` to a custom-domain origin. The Blueprint health check uses `/api/ready` and will fail until PostgreSQL is reachable.
+
+Render's Free web service does not provide durable local file storage. Render's Free PostgreSQL database also expires after 30 days and has no backups, so it is not suitable for this site's durable production data. Use an existing or paid PostgreSQL database and set `PORTFOLIO_DATABASE_URL` in the Render service's secret environment settings. See [Render's free-plan limitations](https://render.com/docs/free).
 
 ## Railway
 
@@ -42,7 +44,7 @@ GitHub Pages can host only static files; it cannot run the production API, admin
 
 ## PostgreSQL operations
 
-The Node production service requires PostgreSQL. Provision it with your hosting provider or another managed PostgreSQL provider, then keep the connection URL in the provider's secret environment settings. The application does not create a database, schedule backups, or retain JSON-file storage across ephemeral deployments.
+The Node production service requires PostgreSQL. Provision it with your hosting provider or another managed PostgreSQL provider, then keep the connection URL in the provider's secret environment settings as `PORTFOLIO_DATABASE_URL` or `DATABASE_URL`. The application does not create a database, schedule backups, or retain JSON-file storage across ephemeral deployments.
 The notification dead-letter file is also local filesystem storage; export or inspect it before replacing an ephemeral instance, or configure persistent storage if retaining dead letters is required.
 
 Before launch and after schema changes:

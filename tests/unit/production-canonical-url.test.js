@@ -88,7 +88,7 @@ test("production robots and sitemap use configured SITE_BASE_URL", async () => {
     NODE_ENV: "production",
     PORT: String(port),
     SITE_BASE_URL: "https://kage4kyatto.github.io",
-    PORTFOLIO_DATABASE_URL: "postgresql://portfolio:portfolio@127.0.0.1:5432/portfolio",
+    DATABASE_URL: "postgresql://portfolio:portfolio@127.0.0.1:5432/portfolio",
     ADMIN_USER: "admin",
     ADMIN_PASS: "secret",
     ADMIN_SESSION_SECRET: "test-production-session-secret"
@@ -177,6 +177,36 @@ test("production readiness returns 503 when PostgreSQL is unreachable", async ()
     assert.equal(response.status, 503);
     assert.equal(body.status, "not_ready");
     assert.equal(body.dependencies.databaseReady, false);
+  } finally {
+    await stop();
+  }
+});
+
+test("production uses Render's assigned URL when SITE_BASE_URL is unset", async () => {
+  const port = await getAvailablePort();
+  const env = {
+    ...process.env,
+    NODE_ENV: "production",
+    PORT: String(port),
+    SITE_BASE_URL: "",
+    RENDER_EXTERNAL_URL: "https://portfolio-fullstack-site.onrender.com",
+    DATABASE_URL: "postgresql://portfolio:portfolio@127.0.0.1:5432/portfolio",
+    ADMIN_USER: "admin",
+    ADMIN_PASS: "secret",
+    ADMIN_SESSION_SECRET: "test-production-session-secret"
+  };
+
+  const { stop } = await startServer(env);
+
+  try {
+    const response = await fetch(`http://127.0.0.1:${port}/robots.txt`, {
+      headers: { Host: "attacker.invalid" }
+    });
+    const robotsText = await response.text();
+
+    assert.equal(response.status, 200);
+    assert.match(robotsText, /Sitemap:\s+https:\/\/portfolio-fullstack-site\.onrender\.com\/sitemap\.xml/);
+    assert.doesNotMatch(robotsText, /attacker\.invalid/);
   } finally {
     await stop();
   }

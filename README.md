@@ -72,7 +72,7 @@ A production-oriented portfolio platform with a public multi-page frontend, secu
    - `ADMIN_PASS=...`
    - Optional hash alternative: `ADMIN_PASS_HASH=<sha256-hex>`
    - Optional OTP requirement: `ADMIN_OTP_CODE=<code>`
-   - Production also requires `ADMIN_SESSION_SECRET`, `SITE_BASE_URL`, and `PORTFOLIO_DATABASE_URL`; see `docs/deployment.md`.
+   - Production also requires `ADMIN_SESSION_SECRET` and a database URL (`PORTFOLIO_DATABASE_URL` or `DATABASE_URL`). Render's assigned URL supplies the canonical host automatically; other hosts need `SITE_BASE_URL`.
 3. Start the Node server from project root:
    - `npm start`
 4. Open `http://localhost:3000`.
