@@ -184,9 +184,11 @@ test("project detail pages provide a visible link back to Projects", async ({ pa
     ["/project-testing-assignment.html", "p2_links_back"]
   ]) {
     await page.goto(route);
-    const backLink = page.locator(`nav.project-back-nav a[data-i18n="${translationKey}"]`);
+    const backLink = page.locator("nav.project-back-nav a.project-back-link");
     await expect(backLink).toBeVisible();
+    await expect(backLink.locator(`[data-i18n="${translationKey}"]`)).toHaveText("Back to Projects");
     await expect(backLink).toHaveAttribute("href", "/projects.html");
+    await expect(backLink).toHaveCSS("background-image", /linear-gradient/);
     await backLink.click();
     await expect(page).toHaveURL(/\/projects\.html$/);
   }
