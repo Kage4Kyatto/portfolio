@@ -44,6 +44,29 @@ self.addEventListener("fetch", (event) => {
 
   const requestUrl = new URL(event.request.url);
 
+  if (requestUrl.origin === self.location.origin && requestUrl.pathname === "/api/blog/posts") {
+    event.respondWith(fetch(event.request, { cache: "no-store" }));
+    return;
+  }
+
+  if (requestUrl.origin === self.location.origin && requestUrl.pathname === "/blog/blog-posts.json") {
+    event.respondWith(
+      fetch(event.request, { cache: "no-store" })
+        .then(async (response) => {
+          if (response.ok) {
+            try {
+              const cache = await caches.open(CACHE_NAME);
+              await cache.put(event.request, response.clone());
+            } catch (error) {
+              console.warn("Unable to cache blog data for offline use.", error);
+            }
+          }
+          return response;
+        }, () => caches.match(event.request))
+    );
+    return;
+  }
+
   if (
     isLocaleRequest(requestUrl) ||
     isDynamicAssetRequest(requestUrl) ||
