@@ -104,6 +104,30 @@ test("language toggle changes locale label", async ({ page }) => {
   await expect(selector).toHaveText(LOCALE_LABELS.nl);
 });
 
+test("mobile navigation and language options remain accessible on a short screen", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 450 });
+  await page.goto("/about.html");
+
+  const menuButton = page.getByRole("button", { name: "Menu" });
+  const menu = page.locator(".nav-links");
+  await menuButton.click();
+  await expect(menuButton).toHaveAttribute("aria-expanded", "true");
+  const menuBounds = await menu.boundingBox();
+  expect(menuBounds.y + menuBounds.height).toBeLessThanOrEqual(450);
+
+  const languageButton = page.locator(".lang-toggle__button");
+  await languageButton.scrollIntoViewIfNeeded();
+  await languageButton.click();
+  const dutchOption = page.locator('.lang-toggle__option[data-locale="nl"]');
+  await dutchOption.scrollIntoViewIfNeeded();
+  await dutchOption.click();
+  await expect(languageButton).toHaveText(LOCALE_LABELS.nl);
+
+  await page.keyboard.press("Escape");
+  await expect(menuButton).toHaveAttribute("aria-expanded", "false");
+  await expect(menuButton).toBeFocused();
+});
+
 test("language toggle remains stable after rapid repeated clicks", async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem("portfolio.locale", "en");

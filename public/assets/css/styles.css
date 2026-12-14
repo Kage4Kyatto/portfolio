@@ -1963,6 +1963,10 @@ textarea:focus-visible.input-error {
     border: 1px solid rgba(172, 187, 225, 0.14);
     box-shadow: var(--shadow-soft);
     min-width: 210px;
+    max-height: calc(100vh - 90px);
+    max-height: calc(100dvh - 90px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     display: none;
   }
 
