@@ -109,6 +109,7 @@ A production-oriented portfolio platform with a public multi-page frontend, secu
 - TypeScript message statistics report: `npm run stats:messages`
 - Python message report: `npm run python:report`
 - Docker multi-service run: `npm run docker:up`
+- Docker Node-only run: `docker compose up --build node` (PHP is not started).
 - Docker stop: `npm run docker:down`
 - Go report microservice: `npm run go:report-service` (set `GO_REPORT_SERVICE_URL` for Node integration)
 - Rust JSON summary output: `npm run rust:message-summary:json`

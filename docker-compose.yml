@@ -44,8 +44,6 @@ services:
       retries: 3
       start_period: 40s
     restart: unless-stopped
-    depends_on:
-      - php
 
   # Optional: PostgreSQL database service
   # postgres:
