@@ -55,6 +55,7 @@
   "blog_read_more": "Read article",
   "blog_read_time": "min read",
   "blog_results_count": "{count} articles",
+  "blog_results_count_one": "{count} article",
   "blog_empty": "No articles have been published yet.",
   "blog_no_results": "No articles match those filters.",
   "blog_loading": "Loading articles...",

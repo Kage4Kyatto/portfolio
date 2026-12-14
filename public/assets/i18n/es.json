@@ -55,6 +55,7 @@
   "blog_read_more": "Leer artículo",
   "blog_read_time": "min de lectura",
   "blog_results_count": "{count} artículos",
+  "blog_results_count_one": "{count} artículo",
   "blog_empty": "Todavía no se han publicado artículos.",
   "blog_no_results": "Ningún artículo coincide con esos filtros.",
   "blog_loading": "Cargando artículos...",

@@ -262,6 +262,7 @@ test("blog index supports featured articles, search, and category filters", asyn
 
   await expect(page.getByRole("heading", { name: "How I Built This Portfolio to Stay in Sync" })).toBeVisible();
   await expect(page.locator(".blog-post-card")).toHaveCount(4);
+  await expect(page.locator("#blog-results-summary")).toHaveText("5 articles");
   await expect(page.getByRole("link", { name: /subscribe via rss/i })).toHaveAttribute("href", "/blog/feed.xml");
 
   await page.getByRole("searchbox", { name: "Search articles" }).fill("idempotency");
@@ -275,6 +276,65 @@ test("blog index supports featured articles, search, and category filters", asyn
 
   await page.getByLabel("Category").selectOption("Publishing");
   await expect(page.getByRole("link", { name: "Sitemaps and RSS: Two Paths to New Content" })).toBeVisible();
+});
+
+test("blog search and categories include articles beyond the first API page", async ({ page }) => {
+  const posts = Array.from({ length: 53 }, (_, index) => ({
+    slug: `article-${index}`,
+    title: `Article ${index}`,
+    category: index === 52 ? "Older topic" : "General",
+    published_date: "2026-12-10T12:00:00Z",
+    featured: index === 52
+  }));
+  const offsets = [];
+  await page.route("**/api/blog/posts?*", async (route) => {
+    const url = new URL(route.request().url());
+    const offset = Number(url.searchParams.get("offset"));
+    const limit = Number(url.searchParams.get("limit"));
+    offsets.push(offset);
+    await route.fulfill({ json: { success: true, posts: posts.slice(offset, offset + limit), total: posts.length } });
+  });
+
+  await page.goto("/blog/");
+  await expect(page.getByRole("heading", { name: "Article 52", exact: true })).toBeVisible();
+  await expect(page.locator("#blog-results-summary")).toHaveText("53 articles");
+  expect(offsets).toEqual([0, 50]);
+
+  await page.getByLabel("Category").selectOption("Older topic");
+  await expect(page.locator(".blog-post-card")).toHaveCount(1);
+  await expect(page.getByRole("link", { name: "Article 52", exact: true })).toBeVisible();
+});
+
+test("blog falls back to static data if an API page is incomplete", async ({ page }) => {
+  const offsets = [];
+  await page.route("**/api/blog/posts?*", async (route) => {
+    const offset = Number(new URL(route.request().url()).searchParams.get("offset"));
+    offsets.push(offset);
+    const posts = offset === 0 ? [{ slug: "incomplete", title: "Incomplete" }] : [];
+    await route.fulfill({ json: { success: true, posts, total: 2 } });
+  });
+
+  await page.goto("/blog/");
+  await expect(page.getByRole("heading", { name: "How I Built This Portfolio to Stay in Sync" })).toBeVisible();
+  await expect(page.locator("#blog-results-summary")).toHaveText("5 articles");
+  expect(offsets).toEqual([0, 1]);
+});
+
+test("blog shows a featured-only article without an empty-state message", async ({ page }) => {
+  await page.route("**/api/blog/posts?*", async (route) => {
+    await route.fulfill({ json: { success: true, total: 1, posts: [{
+      slug: "featured",
+      title: "Featured",
+      category: "General",
+      published_date: "2026-12-10T12:00:00Z",
+      featured: true
+    }] } });
+  });
+
+  await page.goto("/blog/");
+  await expect(page.getByRole("heading", { name: "Featured", exact: true })).toBeVisible();
+  await expect(page.locator("#blog-results-summary")).toHaveText("1 article");
+  await expect(page.locator("#blog-posts")).toBeEmpty();
 });
 
 test("blog articles have readable pages, a table of contents, and related links", async ({ page }) => {

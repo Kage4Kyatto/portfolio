@@ -148,11 +148,18 @@ const renderBlogPosts = () => {
   });
 
   if (blogResultsSummary) {
-    blogResultsSummary.textContent = translate("blog_results_count", "{count} articles")
-      .replace("{count}", String(posts.length));
+    const count = posts.length + (!isFiltering && featuredPost ? 1 : 0);
+    const countLabel = count === 1
+      ? translate("blog_results_count_one", "{count} article")
+      : translate("blog_results_count", "{count} articles");
+    blogResultsSummary.textContent = countLabel.replace("{count}", String(count));
   }
 
   if (posts.length === 0) {
+    if (featuredPost && !isFiltering) {
+      blogPostsContainer.innerHTML = "";
+      return;
+    }
     const message = allBlogPosts.length === 0
       ? translate("blog_empty", "No articles have been published yet.")
       : translate("blog_no_results", "No articles match those filters.");
@@ -166,17 +173,27 @@ const renderBlogPosts = () => {
 const fetchBlogPosts = async () => {
   let apiError;
   try {
-    const response = await fetch("/api/blog/posts");
-    if (!response.ok) {
-      throw new Error(`Blog API returned HTTP ${response.status}`);
-    }
-    const data = await response.json();
-    if (!data.success || !Array.isArray(data.posts)) {
-      throw new Error("Blog API returned an invalid response.");
-    }
-    return data.posts;
+    const posts = [];
+    let total;
+    do {
+      const response = await fetch(`/api/blog/posts?limit=50&offset=${posts.length}`);
+      if (!response.ok) {
+        throw new Error(`Blog API returned HTTP ${response.status}`);
+      }
+      const data = await response.json();
+      if (!data.success || !Array.isArray(data.posts) || !Number.isSafeInteger(data.total) || data.total < 0) {
+        throw new Error("Blog API returned an invalid response.");
+      }
+      total = data.total;
+      if (data.posts.length === 0 && posts.length < total) {
+        throw new Error("Blog API returned an incomplete list.");
+      }
+      posts.push(...data.posts);
+    } while (posts.length < total);
+    return posts;
   } catch (error) {
     apiError = error;
+    console.warn("Unable to load blog posts from the API; trying static data.", error);
   }
 
   try {

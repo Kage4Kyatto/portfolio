@@ -55,6 +55,7 @@
   "blog_read_more": "Artikel lezen",
   "blog_read_time": "min leestijd",
   "blog_results_count": "{count} artikelen",
+  "blog_results_count_one": "{count} artikel",
   "blog_empty": "Er zijn nog geen artikelen gepubliceerd.",
   "blog_no_results": "Geen artikelen gevonden met deze filters.",
   "blog_loading": "Artikelen laden...",
