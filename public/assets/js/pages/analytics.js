@@ -9,6 +9,7 @@ let currentAnalytics = null;
 let activeLocale = localStorage.getItem(ANALYTICS_LOCALE_STORAGE_KEY) || "en";
 let localeDictionary = {};
 let hasAdminSession = false;
+let analyticsRequestId = 0;
 
 const t = (key, fallback) => localeDictionary[key] || fallback;
 
@@ -48,7 +49,10 @@ const loadLocaleDictionary = async (locale) => {
       return;
     }
 
-    localeDictionary = await response.json();
+    const dictionary = await response.json();
+    if (locale === activeLocale) {
+      localeDictionary = dictionary;
+    }
   } catch {
     // Ignore translation loading errors and keep fallback text.
   }
@@ -57,10 +61,16 @@ const loadLocaleDictionary = async (locale) => {
 window.addEventListener("portfolio:locale-changed", (event) => {
   activeLocale = event.detail?.locale || activeLocale;
   localeDictionary = event.detail?.dictionary || localeDictionary;
-  renderAnalytics();
+  if (currentAnalytics) {
+    renderAnalytics();
+  } else if (!hasAdminSession) {
+    renderLoginRequired();
+  }
 });
 
 const loadAnalytics = async (range = "30d", filter = null) => {
+  const requestId = ++analyticsRequestId;
+  currentAnalytics = null;
   try {
     renderLoadingSkeleton();
     let url = `/api/admin/analytics?range=${encodeURIComponent(range)}`;
@@ -69,6 +79,9 @@ const loadAnalytics = async (range = "30d", filter = null) => {
     }
 
     const response = await fetch(url);
+    if (requestId !== analyticsRequestId || !hasAdminSession) {
+      return;
+    }
     if (!response.ok) {
       if (response.status === 401 || response.status === 403) {
         hasAdminSession = false;
@@ -83,6 +96,9 @@ const loadAnalytics = async (range = "30d", filter = null) => {
     }
 
     const data = await response.json();
+    if (requestId !== analyticsRequestId || !hasAdminSession) {
+      return;
+    }
     if (!data.success || !data.analytics) {
       throw new Error(t("analytics_invalid_response", activeLocale === "nl" ? "Ongeldige analytics-respons" : "Invalid analytics response"));
     }
@@ -90,6 +106,10 @@ const loadAnalytics = async (range = "30d", filter = null) => {
     currentAnalytics = data.analytics;
     renderAnalytics();
   } catch (error) {
+    if (requestId !== analyticsRequestId || !hasAdminSession) {
+      return;
+    }
+    currentAnalytics = null;
     const message = error instanceof Error
       ? error.message
       : t("analytics_load_failed", activeLocale === "nl" ? "Analytics laden mislukt" : "Failed to load analytics");
@@ -186,13 +206,17 @@ const renderAnalytics = () => {
 };
 
 if (analyticsContainer && analyticsRange && analyticsFilter) {
+  renderLoginRequired();
   loadLocaleDictionary(activeLocale).finally(() => {
-    renderLoginRequired();
+    if (!hasAdminSession) {
+      renderLoginRequired();
+    }
   });
 
   window.addEventListener("admin:session-changed", (event) => {
     hasAdminSession = Boolean(event.detail?.authenticated);
     if (!hasAdminSession) {
+      analyticsRequestId += 1;
       currentAnalytics = null;
       renderLoginRequired();
       return;

@@ -57,6 +57,47 @@ const mockLatestCommits = (page, commits = []) => page.addInitScript(
   { storageKey: TEST_COMMIT_STORAGE_KEY, mockCommits: commits }
 );
 
+const setupAnalyticsPage = async (page) => {
+  await page.route("**/analytics-test", (route) => route.fulfill({
+    contentType: "text/html",
+    body: `<!doctype html><html lang="en"><body>
+      <select id="analytics-range"><option value="30d">30 days</option><option value="7d">7 days</option></select>
+      <select id="analytics-filter"><option value="">All</option><option value="unread">Unread</option></select>
+      <div id="analytics-container"></div>
+    </body></html>`
+  }));
+  await page.goto("/analytics-test");
+  await page.evaluate(() => {
+    localStorage.setItem("portfolio.locale", "en");
+    window.escapeHtml = (value) => String(value);
+    window.analyticsRequests = [];
+    window.fetch = (url) => new Promise((resolve) => {
+      if (String(url).startsWith("/assets/i18n/")) {
+        window.resolveAnalyticsLocale = () => resolve({
+          ok: true,
+          json: async () => ({ analytics_login_required: "Login required" })
+        });
+      } else {
+        window.analyticsRequests.push((total) => resolve({
+          ok: true,
+          json: async () => ({
+            success: true,
+            analytics: {
+              total,
+              unread: 0,
+              avgMessagesPerDay: 0,
+              timeRange: "test",
+              dailyTotals: {},
+              sourceBreakdown: {}
+            }
+          })
+        }));
+      }
+    });
+  });
+  await page.addScriptTag({ url: "/assets/js/pages/analytics.js" });
+};
+
 test.beforeEach(async ({ page }) => {
   await page.addInitScript((storageKey) => {
     const originalFetch = window.fetch.bind(window);
@@ -70,6 +111,65 @@ test.beforeEach(async ({ page }) => {
       return originalFetch(input, options);
     };
   }, TEST_COMMIT_STORAGE_KEY);
+});
+
+test("analytics keeps loaded data when translations finish late and updates the logged-out language", async ({ page }) => {
+  await setupAnalyticsPage(page);
+  await page.evaluate(() => {
+    window.dispatchEvent(new CustomEvent("admin:session-changed", { detail: { authenticated: true } }));
+    window.analyticsRequests[0](3);
+  });
+  await expect(page.locator('[data-metric="total"]')).toHaveText("3");
+  await page.evaluate(async () => {
+    window.resolveAnalyticsLocale();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+  await expect(page.locator('[data-metric="total"]')).toHaveText("3");
+
+  await page.evaluate(() => {
+    window.dispatchEvent(new CustomEvent("admin:session-changed", { detail: { authenticated: false } }));
+    window.dispatchEvent(new CustomEvent("portfolio:locale-changed", {
+      detail: { locale: "nl", dictionary: { analytics_login_required: "Log eerst in" } }
+    }));
+  });
+  await expect(page.locator("#analytics-container")).toContainText("Log eerst in");
+});
+
+test("analytics does not replace a newer language with a late translation response", async ({ page }) => {
+  await setupAnalyticsPage(page);
+  await page.evaluate(async () => {
+    window.dispatchEvent(new CustomEvent("portfolio:locale-changed", {
+      detail: { locale: "nl", dictionary: { analytics_login_required: "Log eerst in" } }
+    }));
+    window.resolveAnalyticsLocale();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+  await expect(page.locator("#analytics-container")).toContainText("Log eerst in");
+});
+
+test("analytics ignores older responses and responses arriving after logout", async ({ page }) => {
+  await setupAnalyticsPage(page);
+  await page.evaluate(() => {
+    window.resolveAnalyticsLocale();
+    window.dispatchEvent(new CustomEvent("admin:session-changed", { detail: { authenticated: true } }));
+  });
+  await page.locator("#analytics-range").selectOption("7d");
+  await page.evaluate(() => window.analyticsRequests[1](7));
+  await expect(page.locator('[data-metric="total"]')).toHaveText("7");
+  await page.evaluate(async () => {
+    window.analyticsRequests[0](30);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+  await expect(page.locator('[data-metric="total"]')).toHaveText("7");
+
+  await page.locator("#analytics-filter").selectOption("unread");
+  await page.evaluate(async () => {
+    window.dispatchEvent(new CustomEvent("admin:session-changed", { detail: { authenticated: false } }));
+    window.analyticsRequests[2](99);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+  await expect(page.locator("#analytics-container")).toContainText("Login required");
+  await expect(page.locator('[data-metric="total"]')).toHaveCount(0);
 });
 
 test("home page loads and nav works", async ({ page }) => {

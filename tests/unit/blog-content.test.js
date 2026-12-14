@@ -43,3 +43,16 @@ test("renderRssFeed escapes XML fields and keeps content safe inside CDATA", () 
   assert.match(feed, /\]\]&gt;/);
   assert.doesNotMatch(feed, /\]\]><!\[CDATA\[/);
 });
+
+test("renderMarkdown keeps heading IDs unique when a title already has a numeric suffix", () => {
+  const { html, toc } = renderMarkdown("## Topic\n\n## Topic-2\n\n## Topic");
+
+  assert.deepEqual(toc.map(({ id }) => id), ["topic", "topic-2", "topic-3"]);
+  assert.match(html, /<h2 id="topic-3">Topic<\/h2>/);
+});
+
+test("renderMarkdown preserves the order of a list followed immediately by text", () => {
+  const { html } = renderMarkdown("- First item\nFollowing paragraph");
+
+  assert.equal(html, "<ul><li>First item</li></ul>\n<p>Following paragraph</p>");
+});

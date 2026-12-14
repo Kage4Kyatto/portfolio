@@ -57,6 +57,7 @@ const renderMarkdown = (markdown) => {
   const html = [];
   const toc = [];
   const slugCounts = new Map();
+  const usedSlugs = new Set();
   let paragraph = [];
   let listType = "";
   let listItems = [];
@@ -111,9 +112,14 @@ const renderMarkdown = (markdown) => {
       const level = heading[1].length;
       const title = heading[2].trim();
       const baseId = slugifyHeading(title);
-      const occurrence = (slugCounts.get(baseId) || 0) + 1;
+      let occurrence = (slugCounts.get(baseId) || 0) + 1;
+      let id = occurrence === 1 ? baseId : `${baseId}-${occurrence}`;
+      while (usedSlugs.has(id)) {
+        occurrence += 1;
+        id = `${baseId}-${occurrence}`;
+      }
       slugCounts.set(baseId, occurrence);
-      const id = occurrence === 1 ? baseId : `${baseId}-${occurrence}`;
+      usedSlugs.add(id);
       toc.push({ id, level, title });
       html.push(`<h${level} id="${id}">${renderInlineMarkdown(title)}</h${level}>`);
       continue;
@@ -144,6 +150,7 @@ const renderMarkdown = (markdown) => {
       continue;
     }
 
+    flushList();
     paragraph.push(line.trim());
   }
 
