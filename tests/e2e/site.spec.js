@@ -93,6 +93,9 @@ test("personal hub displays the owner's name clearly", async ({ page }) => {
   await page.goto("/my-page");
 
   await expect(page.getByRole("heading", { level: 1, name: "Soeraj" })).toBeVisible();
+  await expect(page.locator("main").getByRole("link", { name: "GitHub", exact: true })).toHaveCount(1);
+  await expect(page.locator(".site-header a[href='https://github.com/Kage4Kyatto']")).toHaveCount(1);
+  await expect(page.locator(".site-header a[href='https://guns.lol/shadow4cat']")).toHaveCount(1);
 });
 
 test("language toggle changes locale label", async ({ page }) => {
