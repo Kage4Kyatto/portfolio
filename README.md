@@ -197,7 +197,7 @@ Use root `.env` for backend runtime ports/origins and `frontend/react-app/.env` 
 - Canonical, Open Graph, and structured-data URLs are rendered from the configured Node `SITE_BASE_URL`.
 - The Node runtime generates robots and sitemap URLs from that same configured origin.
 - Static hosting fallbacks are not the production deployment; GitHub Pages cannot serve the backend features.
-- Lighthouse CI runs against multiple pages and enforces score thresholds in `lighthouserc.json`.
+- Lighthouse CI runs against multiple pages using `lighthouserc.stable.json`; accessibility and SEO thresholds are enforced, while performance and best-practices thresholds are warnings. The optional `npm run lighthouse:legacy` uses `lighthouserc.json`.
 
 ## Tests and CI
 
