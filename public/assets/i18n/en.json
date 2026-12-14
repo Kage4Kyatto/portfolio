@@ -69,7 +69,7 @@
   "blog_author_by": "By",
   "about_eyebrow": "About Me",
   "about_heading": "Beginner Software Developer",
-  "about_lead": "I am Soeraj Balak, a software developer focused on practical, public-facing projects spanning web interfaces, APIs, databases, automation, and AI-assisted development. I work with HTML, CSS, JavaScript, TypeScript, PHP, Python, Symfony, React, and Go.",
+  "about_lead": "I am Soeraj Balak, a software developer focused on practical, public-facing projects spanning web interfaces, APIs, databases, automation, and AI-assisted development. I work with HTML, CSS, JavaScript, TypeScript, PHP, Python, Symfony, and React.",
   "about_approach_title": "My Approach",
   "about_approach_item1": "I focus on writing clean, readable, and maintainable code.",
   "about_approach_item2": "I build responsive interfaces that work well on desktop and mobile.",

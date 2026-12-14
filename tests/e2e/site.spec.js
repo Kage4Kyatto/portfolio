@@ -189,6 +189,22 @@ test("about portrait loads the optimized WebP asset", async ({ page }) => {
     .toContain("soeraj-balak.webp");
 });
 
+test("about introduction excludes Go in every supported language", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("portfolio.locale", "en"));
+  await page.goto("/about.html");
+
+  await expect(page.locator('meta[name="description"]')).not.toHaveAttribute("content", /\bGo\b/);
+  for (const locale of Object.keys(LOCALE_LABELS)) {
+    if (locale !== "en") {
+      await selectLocale(page, locale);
+    }
+    await expect(page.locator(".lang-toggle__button")).toHaveText(LOCALE_LABELS[locale]);
+    const translatedLead = require(`../../public/assets/i18n/${locale}.json`).about_lead;
+    await expect(page.locator('[data-i18n="about_lead"]')).toHaveText(translatedLead);
+    await expect(page.locator('[data-i18n="about_lead"]')).not.toContainText(/\bGo\b/);
+  }
+});
+
 test("personal hub displays the owner's name clearly", async ({ page }) => {
   await page.goto("/my-page");
 
