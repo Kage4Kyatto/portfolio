@@ -798,6 +798,112 @@ main {
   letter-spacing: -0.02em;
 }
 
+.my-page .site-page {
+  max-width: 1280px;
+}
+
+.my-page .my-page-hero {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+  gap: clamp(24px, 5vw, 72px);
+  padding: clamp(24px, 5vw, 64px);
+  border: 1px solid rgba(125, 211, 252, 0.19);
+  border-radius: 30px;
+  background:
+    radial-gradient(circle at 85% 12%, rgba(167, 139, 250, 0.18), transparent 38%),
+    radial-gradient(circle at 12% 100%, rgba(45, 212, 191, 0.12), transparent 45%),
+    linear-gradient(135deg, rgba(17, 30, 48, 0.96), rgba(7, 17, 31, 0.96));
+  box-shadow: var(--shadow);
+}
+
+.my-page-intro {
+  min-width: 0;
+}
+
+.my-page .my-page-hero h1 {
+  font-size: clamp(3.8rem, 8vw, 6.8rem);
+}
+
+.my-page .my-page-hero .lead {
+  max-width: 48ch;
+  color: #c1ccdf;
+}
+
+.my-page-portrait {
+  width: 100%;
+  max-width: 340px;
+  margin: 0;
+  padding: 10px;
+  justify-self: end;
+  border: 1px solid rgba(226, 232, 240, 0.19);
+  border-radius: 24px;
+  background: rgba(226, 232, 240, 0.08);
+  box-shadow: 0 20px 46px rgba(2, 6, 23, 0.35);
+}
+
+.my-page-portrait picture {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 4.4;
+  border-radius: 16px;
+}
+
+.my-page-portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+
+.my-page-portrait figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 12px 4px 4px;
+  color: #e5edff;
+  font-size: 0.85rem;
+}
+
+.my-page-portrait figcaption span {
+  color: #b7c8e5;
+}
+
+.my-page .my-page-interests .card {
+  min-height: 0;
+  padding: 24px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 20px;
+  background: linear-gradient(155deg, rgba(30, 41, 65, 0.75), rgba(12, 22, 38, 0.85));
+}
+
+.my-page .my-page-interests .card::before {
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, #76efd9, #9eb8ff, transparent);
+}
+
+.my-page .my-page-interests .tag {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border: 1px solid rgba(125, 211, 252, 0.26);
+  border-radius: 999px;
+  background: rgba(125, 211, 252, 0.08);
+  letter-spacing: 0.12em;
+}
+
+.my-page .my-page-overview .page-panel {
+  min-height: 0;
+}
+
+.my-page .personal-status .section-title,
+.my-page-overview-heading {
+  margin: 0 0 12px;
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
 .lead {
   color: #94a3b8;
   font-size: 1rem;
@@ -2154,6 +2260,21 @@ textarea:focus-visible.input-error {
   .nav-links {
     right: 3vw;
     min-width: 200px;
+  }
+
+  .my-page .my-page-hero {
+    grid-template-columns: 1fr;
+    padding: 24px;
+    border-radius: 24px;
+  }
+
+  .my-page .my-page-hero h1 {
+    font-size: clamp(3.2rem, 15vw, 4.5rem);
+  }
+
+  .my-page-portrait {
+    justify-self: start;
+    max-width: 280px;
   }
 }
 
