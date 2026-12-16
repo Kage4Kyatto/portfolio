@@ -12,14 +12,14 @@
     <meta property="og:description" content="Send a message to discuss public GitHub repositories, website ideas, or web app projects." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://kage4kyatto.github.io/portfolio/contact.html" />
-    <meta property="og:image" content="/assets/img/og-image.svg" />
+    <meta property="og:image" content="https://kage4kyatto.github.io/portfolio/assets/img/og-image.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Soeraj Balak | Contact | Public Repositories" />
     <meta name="twitter:description" content="Reach out about public repositories, modern websites, and full-stack project support." />
-    <meta name="twitter:image" content="/assets/img/og-image.svg" />
+    <meta name="twitter:image" content="https://kage4kyatto.github.io/portfolio/assets/img/og-image.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preload" href="/assets/css/styles.css?v=20261210c" as="style" />
-    <link rel="stylesheet" href="/assets/css/styles.css?v=20261210c" />
+    <link rel="preload" href="/assets/css/styles.css?v=20261216b" as="style" />
+    <link rel="stylesheet" href="/assets/css/styles.css?v=20261216b" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -61,7 +61,7 @@
     <div class="bg-blob blob-b"></div>
 
     <header class="site-header" data-shared-shell="header">
-      <div class="container nav-wrap">
+      <nav class="container nav-wrap" aria-label="Primary navigation">
         <a class="logo" href="/index.html"><img src="/assets/img/kamon.svg" alt="Hojo Kamon" class="logo-icon" /></a>
         <button class="menu-toggle" type="button">Menu</button>
         <ul class="nav-links">
@@ -103,7 +103,7 @@
             </a>
           </li>
         </ul>
-      </div>
+      </nav>
     </header>
 
     <main class="container site-page contact-page">
@@ -117,7 +117,7 @@
 
       <section class="two-col section-title">
         <article class="card reveal">
-          <h3 data-i18n="contact_form_title">Send a message</h3>
+          <h2 data-i18n="contact_form_title">Send a message</h2>
           <form id="contact-form">
             <div class="hp-field" aria-hidden="true">
               <label for="website">Website</label>
@@ -140,14 +140,14 @@
               <textarea id="message" name="message" required></textarea>
             </div>
             <button id="contact-submit" class="btn primary" type="submit" data-i18n="contact_form_submit">Submit</button>
-            <p id="form-notice" class="notice"></p>
+            <p id="form-notice" class="notice" role="status" aria-live="polite"></p>
           </form>
         </article>
 
         <article class="card reveal">
-          <h3 data-i18n="contact_details_title">Quick Details</h3>
+          <h2 data-i18n="contact_details_title">Quick Details</h2>
           <ul class="clean">
-            <li data-i18n="contact_details_email">Email: soeraj_balak@hotmail.com</li>
+            <li><a href="mailto:soeraj_balak@hotmail.com" data-i18n="contact_details_email">Email: soeraj_balak@hotmail.com</a></li>
             <li data-i18n="contact_details_discord">Discord: Shadow4Cat</li>
             <li data-i18n="contact_details_location">Location: Zuid-Holland, Netherlands</li>
             <li data-i18n="contact_details_availability">Availability: Open for freelance projects</li>
@@ -161,22 +161,22 @@
       <div class="container footer-stack">
         <div class="footer-grid">
           <section class="footer-block">
-            <h4 class="footer-title" data-i18n="footer_personal_title">Personal Touch</h4>
+            <h2 class="footer-title" data-i18n="footer_personal_title">Personal Touch</h2>
             <p class="footer-text" data-i18n="footer_personal_text">"Small steps every day still move you forward." Current vibe: focused, calm, and building.</p>
           </section>
           <section class="footer-block">
-            <h4 class="footer-title" data-i18n="footer_metadata_title">Site Stack</h4>
+            <h2 class="footer-title" data-i18n="footer_metadata_title">Site Stack</h2>
             <p class="footer-text" data-i18n="footer_metadata_text">HTML, CSS, JavaScript, Node.js, React, TypeScript, PHP, and PostgreSQL.</p>
           </section>
           <section class="footer-block">
-            <h4 class="footer-title" data-i18n="footer_updates_title">Recent Updates</h4>
+            <h2 class="footer-title" data-i18n="footer_updates_title">Recent Updates</h2>
             <ul class="footer-links">
               <li><a href="/updates.html" data-i18n="footer_updates_link1">See Recent Changes</a></li>
               <li><a href="/projects.html" data-i18n="footer_updates_link2">View Public Repositories</a></li>
             </ul>
           </section>
           <section class="footer-block">
-            <h4 class="footer-title" data-i18n="footer_legal_title">Privacy &amp; Transparency</h4>
+            <h2 class="footer-title" data-i18n="footer_legal_title">Privacy &amp; Transparency</h2>
             <ul class="footer-links">
               <li><a href="/privacy.html" data-i18n="footer_legal_privacy">Privacy Information</a></li>
               <li><a href="https://github.com/Kage4Kyatto/portfolio" target="_blank" rel="noopener noreferrer" data-i18n="footer_legal_source">Source Code</a></li>
@@ -188,10 +188,10 @@
       </div>
     </footer>
 
-    <script defer src="/assets/js/core/main.js?v=20261210d"></script>
+    <script defer src="/assets/js/core/main.js?v=20261216a"></script>
     <script defer src="/assets/js/core/toast.js"></script>
-    <script defer src="/assets/js/core/validation.js"></script>
-    <script defer src="/assets/js/pages/contact.js"></script>
+    <script defer src="/assets/js/core/validation.js?v=20261216a"></script>
+    <script defer src="/assets/js/pages/contact.js?v=20261216a"></script>
   </body>
 </html>
 

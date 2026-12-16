@@ -278,6 +278,19 @@ test("mobile navigation and language options remain accessible on a short screen
   await expect(menuButton).toBeFocused();
 });
 
+test("tablet navigation remains usable at the desktop transition", async ({ page }) => {
+  for (const width of [901, 1024, 1100]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/about.html");
+    const menuButton = page.getByRole("button", { name: "Menu" });
+    await expect(menuButton).toBeVisible();
+    await menuButton.click();
+    await expect(menuButton).toHaveAttribute("aria-expanded", "true");
+    await page.locator('.nav-links a[href="/projects.html"]').click();
+    await expect(page).toHaveURL(/projects\.html$/);
+  }
+});
+
 test("language toggle remains stable after rapid repeated clicks", async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem("portfolio.locale", "en");
@@ -670,33 +683,28 @@ test("home splash plays once on each home-page visit", async ({ page }) => {
   await expect(page.locator(".lang-toggle__button")).toBeVisible({ timeout: 2200 });
 });
 
-test("desktop header keeps language visible while links stay hidden at rest", async ({ page }) => {
-  await page.setViewportSize({ width: 1366, height: 900 });
+test("desktop navigation is visible without hover", async ({ page }) => {
+  for (const width of [1101, 1200, 1366]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/about.html");
+    await page.mouse.move(500, 500);
+    await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Projects" })).toBeVisible();
+    const overlaps = await page.evaluate(() => {
+      const logo = document.querySelector(".logo").getBoundingClientRect();
+      const links = document.querySelector(".nav-links").getBoundingClientRect();
+      return links.left < logo.right;
+    });
+    expect(overlaps, `navigation overlaps the logo at ${width}px`).toBe(false);
+  }
+});
+
+test("featured projects link to their available project pages", async ({ page }) => {
   await page.goto("/index.html");
-  await expect(page.locator(".lang-toggle")).toBeVisible({ timeout: 2200 });
-  await page.mouse.move(1000, 500);
-  await expect(page.locator('.nav-links a[href="/about.html"]').locator("xpath=..")).toBeHidden();
-
-  const restState = await page.evaluate(() => {
-    const langItem = document.querySelector(".lang-toggle");
-    const aboutItem = document.querySelector('.nav-links a[href="/about.html"]')?.closest("li");
-    const langStyle = getComputedStyle(langItem);
-    const aboutStyle = getComputedStyle(aboutItem);
-    return {
-      langVisibility: langStyle.visibility,
-      langOpacity: langStyle.opacity,
-      langPointerEvents: langStyle.pointerEvents,
-      aboutVisibility: aboutStyle.visibility,
-      aboutOpacity: aboutStyle.opacity,
-      aboutPointerEvents: aboutStyle.pointerEvents
-    };
-  });
-
-  expect(restState.langVisibility).toBe("visible");
-  expect(restState.langPointerEvents).toBe("auto");
-  expect(restState.aboutVisibility).toBe("hidden");
-  expect(restState.aboutOpacity).toBe("0");
-  expect(restState.aboutPointerEvents).toBe("none");
+  await page.getByRole("link", { name: "Responsive UI Experiments" }).click();
+  await expect(page).toHaveURL(/projects\.html#ui-experiments$/);
+  const project = page.locator("#ui-experiments");
+  await expect(project.getByRole("link", { name: "Live Demo" })).toHaveAttribute("href", "/index.html");
+  await expect(project.getByRole("link", { name: "GitHub Repo" })).toHaveAttribute("href", "https://github.com/Kage4Kyatto/portfolio");
 });
 
 test("404 route shows not found page", async ({ page }) => {
@@ -712,12 +720,54 @@ test("contact form submits validation errors", async ({ page }) => {
 
 test("contact form submits successfully", async ({ page }) => {
   await page.goto("/contact.html");
-  await page.locator("#name").fill("Playwright User");
+  await page.locator("#name").fill("Zoë O’Connor");
   await page.locator("#email").fill("playwright@example.com");
   await page.locator("#subject").fill("E2E smoke test");
   await page.locator("#message").fill("Testing the contact submit flow.");
   await page.getByRole("button", { name: /submit/i }).click();
   await expect(page.locator("#form-notice")).toContainText(/thanks|sent/i);
+});
+
+for (const response of [
+  { contentType: "text/html", body: "<html>Not an API response</html>" },
+  { contentType: "application/json", body: '{"success":false}' }
+]) {
+  test(`contact form rejects an invalid successful ${response.contentType} response`, async ({ page }) => {
+    let fallbackRequests = 0;
+    await page.route("**/api/contact", (route) => route.fulfill({ status: 200, ...response }));
+    await page.route("**/api/contact.php", (route) => {
+      fallbackRequests += 1;
+      return route.fulfill({ json: { success: true } });
+    });
+    await page.goto("/contact.html");
+    await page.locator("#name").fill("Zoë O’Connor");
+    await page.locator("#email").fill("test@example.com");
+    await page.locator("#subject").fill("Test");
+    await page.locator("#message").fill("Test message");
+    await page.locator("#contact-submit").click();
+    await expect(page.locator("#form-notice")).toContainText("invalid response");
+    await expect(page.locator("#name")).toHaveValue("Zoë O’Connor");
+    expect(fallbackRequests).toBe(0);
+  });
+}
+
+test("contact form accepts international names and associates translated validation errors", async ({ page }) => {
+  await page.route("**/api/contact", (route) => route.fulfill({ json: { success: true } }));
+  await page.goto("/contact.html");
+  await page.locator("#name").fill("Zoë O’Connor");
+  await page.locator("#subject").fill("A");
+  await page.locator("#message").focus();
+  await expect(page.locator("#name")).not.toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#subject")).toHaveAttribute("aria-describedby", "subject-error");
+  await expect(page.locator("#subject-error")).toContainText("Subject must");
+  await selectLocale(page, "nl");
+  await expect(page.locator("#subject-error")).toContainText("onderwerp");
+  await page.locator("#subject").fill("Test");
+  await expect(page.locator("#subject")).not.toHaveAttribute("aria-describedby");
+  await page.locator("#email").fill("test@example.com");
+  await page.locator("#message").fill("Test message");
+  await page.locator("#contact-submit").click();
+  await expect(page.locator("#form-notice")).toContainText("Je bericht is verzonden");
 });
 
 test("core public pages have no serious accessibility violations", async ({ page }) => {

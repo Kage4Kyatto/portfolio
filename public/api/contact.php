@@ -64,7 +64,7 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     ]);
 }
 
-if (mb_strlen($name) > 120 || mb_strlen($email) > 254 || mb_strlen($subject) > 180 || mb_strlen($message) > 3000) {
+if (mb_strlen($name) > 120 || mb_strlen($email) > 254 || mb_strlen($subject) > 200 || mb_strlen($message) > 5000) {
     json_response(400, [
         "success" => false,
         "message" => "One or more fields exceed the allowed length."

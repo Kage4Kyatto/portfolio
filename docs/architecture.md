@@ -2,16 +2,17 @@
 
 ## Runtime Model
 
-This project supports two backend runtimes that share the same frontend pages in `public/` and the same data store in `backend/php/data/`.
+Express is the production runtime. An optional PHP runtime serves the same static pages but has separate API and storage behavior.
 
-- PHP runtime (primary for production PHP hosting):
-  - Serves frontend from `public/`
-  - Uses PHP API endpoints in `public/api/*.php`
-  - Typical local URL: `http://localhost:8000`
-- Node runtime (secondary for local development/tests):
+- Node runtime:
   - Serves frontend with Express static middleware
   - Uses Express routes under `/api` from `backend/node/routes/`
+  - Uses PostgreSQL in production and local JSON storage in development
   - Typical local URL: `http://localhost:3000`
+- Optional PHP runtime:
+  - Serves frontend from `public/` and uses `public/api/*.php`
+  - Uses local JSON storage under `backend/php/data/`
+  - Typical local URL: `http://localhost:8000`
 
 In addition, the repository now includes standalone framework modules:
 
@@ -30,15 +31,7 @@ Contact form submission supports both runtimes via endpoint fallback in `public/
 1. Try `POST /api/contact` (Node route)
 2. Fallback to `POST /api/contact.php` (PHP route)
 
-The PHP endpoint is the authoritative notification sender. It stores the message and sends email through `send_contact_notification_email()` in `public/api/contact.php`. The Node route exists for local/runtime compatibility and persistence, but it no longer owns notification dispatch.
-
-This keeps the same frontend behavior across both local server modes.
-
-Contact submission order for `public/contact.html`:
-
-1. Fastify `/contact` (`PORTFOLIO_FASTIFY_URL` or localhost fallback)
-2. Node `/api/contact`
-3. PHP `/api/contact.php`
+The Node endpoint stores messages and queues optional email notifications. The PHP endpoint has separate storage and notification handling. Fastify's `/contact` is a standalone framework example and does not persist messages, so it is not used as a contact-form fallback.
 
 React dashboard checks use Vite bridge proxies during development:
 

@@ -128,6 +128,11 @@ test("production robots and sitemap use configured SITE_BASE_URL", async () => {
 
     assert.equal(homeResponse.status, 200);
     assert.match(homeHtml, /<link rel="canonical" href="https:\/\/kage4kyatto\.github\.io\/index\.html"/);
+    assert.match(homeHtml, /<meta property="og:image" content="https:\/\/kage4kyatto\.github\.io\/assets\/img\/og-image\.png"/);
+    assert.match(homeHtml, /<meta name="twitter:image" content="https:\/\/kage4kyatto\.github\.io\/assets\/img\/og-image\.png"/);
+    const imageResponse = await fetch(`http://127.0.0.1:${port}/assets/img/og-image.png`);
+    assert.equal(imageResponse.status, 200);
+    assert.match(imageResponse.headers.get("content-type"), /^image\/png/);
 
     const pageResponse = await fetch(`http://127.0.0.1:${port}/project-portfolio-platform.html`, {
       headers: {
@@ -139,6 +144,7 @@ test("production robots and sitemap use configured SITE_BASE_URL", async () => {
     assert.equal(pageResponse.status, 200);
     assert.match(pageHtml, /<link rel="canonical" href="https:\/\/kage4kyatto\.github\.io\/project-portfolio-platform\.html"/);
     assert.match(pageHtml, /<meta property="og:url" content="https:\/\/kage4kyatto\.github\.io\/project-portfolio-platform\.html"/);
+    assert.match(pageHtml, /<meta property="og:image" content="https:\/\/kage4kyatto\.github\.io\/assets\/img\/og-image\.png"/);
     assert.match(pageHtml, /"url": "https:\/\/kage4kyatto\.github\.io\/project-portfolio-platform\.html"/);
     assert.doesNotMatch(pageHtml, /malicious\.invalid/);
 

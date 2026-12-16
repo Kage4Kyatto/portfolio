@@ -5,26 +5,9 @@ const submitButton = document.getElementById("contact-submit");
 const CONTACT_LOCALE_STORAGE_KEY = "portfolio.locale";
 
 let activeLocale = localStorage.getItem(CONTACT_LOCALE_STORAGE_KEY) || "en";
-let localeDictionary = {};
+let localeDictionary = window.portfolioLocaleData?.dictionary || {};
 
 const t = (key, fallback) => localeDictionary[key] || fallback;
-
-const loadLocaleDictionary = async (locale) => {
-  try {
-    // Use 'default' to respect Cache-Control headers from server
-    const response = await fetch(`/assets/i18n/${locale}.json`);
-    if (!response.ok) {
-      console.warn(`Failed to load locale file for ${locale}: HTTP ${response.status}`);
-      return;
-    }
-
-    const data = await response.json();
-    localeDictionary = data;
-  } catch (error) {
-    console.warn(`Error loading locale dictionary for ${locale}:`, error.message);
-    // Ignore translation loading errors and keep fallback text
-  }
-};
 
 window.addEventListener("portfolio:locale-changed", (event) => {
   activeLocale = event.detail?.locale || activeLocale;
@@ -59,20 +42,6 @@ const setSubmitState = (isSubmitting) => {
     : t("contact_form_submit", activeLocale === "nl" ? "Verzenden" : "Submit");
 };
 
-const getFastifyContactEndpoint = () => {
-  const runtimeConfigUrl = window.PORTFOLIO_FASTIFY_URL?.trim();
-  if (runtimeConfigUrl) {
-    return `${runtimeConfigUrl.replace(/\/$/, "")}/contact`;
-  }
-
-  const isLocalHost = ["localhost", "127.0.0.1"].includes(window.location.hostname);
-  if (!isLocalHost) {
-    return null;
-  }
-
-  return `http://${window.location.hostname}:4001/contact`;
-};
-
 const createIdempotencyKey = async (payload) => {
   const normalized = JSON.stringify({
     name: payload.name,
@@ -92,16 +61,6 @@ const createIdempotencyKey = async (payload) => {
 };
 
 if (contactForm && notice) {
-  if (activeLocale === "nl") {
-    loadLocaleDictionary(activeLocale).finally(() => {
-      if (!submitButton?.disabled) {
-        submitButton.textContent = t("contact_form_submit", "Verzenden");
-      }
-    });
-  } else if (!submitButton?.disabled) {
-    submitButton.textContent = "Submit";
-  }
-
   if (window.validation) {
     window.validation.setupLiveValidation(contactForm);
   }
@@ -138,18 +97,7 @@ if (contactForm && notice) {
 
     try {
       const idempotencyKey = await createIdempotencyKey(payload);
-      const fastifyContactEndpoint = getFastifyContactEndpoint();
-
-      // Primary endpoint: Node Express API
-      const endpoints = ["/api/contact"];
-
-      // Optional secondary endpoint: Fastify API
-      if (fastifyContactEndpoint) {
-        endpoints.push(fastifyContactEndpoint);
-      }
-
-      // Final fallback: PHP API (legacy)
-      endpoints.push("/api/contact.php");
+      const endpoints = ["/api/contact", "/api/contact.php"];
 
       let result = null;
       let lastError = new Error(t("contact_runtime_failed_send", activeLocale === "nl" ? "Bericht verzenden mislukt." : "Failed to send message."));
@@ -175,7 +123,11 @@ if (contactForm && notice) {
           const parsed = parseJsonSafely(bodyText);
 
           if (response.ok) {
-            result = parsed || { success: true };
+            if (!contentType.toLowerCase().includes("application/json") || parsed?.success !== true) {
+              lastError = new Error(t("contact_runtime_invalid_response", "The server returned an invalid response. Please check before trying again."));
+              break;
+            }
+            result = parsed;
             break;
           }
 

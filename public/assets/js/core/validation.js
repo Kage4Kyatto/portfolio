@@ -2,10 +2,8 @@
 const VALIDATION_RULES = {
   name: {
     required: true,
-    minLength: 2,
-    maxLength: 100,
-    pattern: /^[a-zA-Z\s'-]+$/,
-    message: "Name must be 2-100 characters and contain only letters, spaces, hyphens, or apostrophes."
+    maxLength: 120,
+    message: "Enter a name of up to 120 characters."
   },
   email: {
     required: true,
@@ -20,9 +18,9 @@ const VALIDATION_RULES = {
   },
   message: {
     required: true,
-    minLength: 10,
+    minLength: 5,
     maxLength: 5000,
-    message: "Message must be 10-5000 characters."
+    message: "Message must be 5-5000 characters."
   }
 };
 
@@ -31,21 +29,22 @@ const validateField = (name, value) => {
   if (!rules) return { valid: true };
 
   const trimmed = String(value || "").trim();
+  const message = window.portfolioLocaleData?.dictionary?.[`contact_validation_${name}`] || rules.message;
 
   if (rules.required && !trimmed) {
-    return { valid: false, message: `${name} is required.` };
+    return { valid: false, message };
   }
 
   if (rules.minLength && trimmed.length < rules.minLength) {
-    return { valid: false, message: rules.message || `${name} is too short.` };
+    return { valid: false, message };
   }
 
   if (rules.maxLength && trimmed.length > rules.maxLength) {
-    return { valid: false, message: rules.message || `${name} is too long.` };
+    return { valid: false, message };
   }
 
   if (rules.pattern && !rules.pattern.test(trimmed)) {
-    return { valid: false, message: rules.message || `${name} format is invalid.` };
+    return { valid: false, message };
   }
 
   return { valid: true };
@@ -74,10 +73,16 @@ const showFieldError = (inputElement, message) => {
   if (!errorEl) {
     errorEl = document.createElement("span");
     errorEl.className = "field-error";
+    errorEl.id = `${inputElement.id}-error`;
     container.appendChild(errorEl);
   }
 
   errorEl.textContent = message;
+  const descriptions = (inputElement.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+  if (!descriptions.includes(errorEl.id)) {
+    descriptions.push(errorEl.id);
+  }
+  inputElement.setAttribute("aria-describedby", descriptions.join(" "));
   inputElement.setAttribute("aria-invalid", "true");
   inputElement.classList.add("input-error");
 };
@@ -87,6 +92,13 @@ const clearFieldError = (inputElement) => {
   const errorEl = container.querySelector(".field-error");
 
   if (errorEl) {
+    const descriptions = (inputElement.getAttribute("aria-describedby") || "")
+      .split(/\s+/).filter((id) => id && id !== errorEl.id);
+    if (descriptions.length) {
+      inputElement.setAttribute("aria-describedby", descriptions.join(" "));
+    } else {
+      inputElement.removeAttribute("aria-describedby");
+    }
     errorEl.remove();
   }
 
@@ -111,6 +123,15 @@ const setupLiveValidation = (formElement) => {
       const result = validateField(input.name, input.value);
       if (result.valid) {
         clearFieldError(input);
+      }
+    });
+  });
+
+  window.addEventListener("portfolio:locale-changed", () => {
+    formElement.querySelectorAll('[aria-invalid="true"]').forEach((input) => {
+      const result = validateField(input.name, input.value);
+      if (!result.valid) {
+        showFieldError(input, result.message);
       }
     });
   });

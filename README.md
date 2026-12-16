@@ -147,11 +147,10 @@ React app route under the Node runtime:
 
 Contact endpoint order now is:
 
-1. Fastify `/contact` (from `PORTFOLIO_FASTIFY_URL`, localhost default)
-2. Node `/api/contact`
-3. PHP `/api/contact.php`
+1. Node `/api/contact`
+2. PHP `/api/contact.php`
 
-When running the Node server, `PORTFOLIO_FASTIFY_URL` is exposed to browser scripts through `/runtime-config.js`.
+The Fastify `/contact` endpoint is a standalone example and does not persist contact messages.
 
 ## Shared Environment Strategy
 

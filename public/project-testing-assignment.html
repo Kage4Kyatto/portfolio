@@ -10,9 +10,11 @@
     <meta property="og:title" content="Testing for an Assignment | Project" />
     <meta property="og:description" content="Project notes on the Testing for an Assignment repository and its development workflow." />
     <meta property="og:url" content="https://kage4kyatto.github.io/portfolio/project-testing-assignment.html" />
+    <meta property="og:image" content="https://kage4kyatto.github.io/portfolio/assets/img/og-image.png" />
+    <meta name="twitter:image" content="https://kage4kyatto.github.io/portfolio/assets/img/og-image.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preload" href="/assets/css/styles.css?v=20261210c" as="style" />
-    <link rel="stylesheet" href="/assets/css/styles.css?v=20261210c" />
+    <link rel="preload" href="/assets/css/styles.css?v=20261216b" as="style" />
+    <link rel="stylesheet" href="/assets/css/styles.css?v=20261216b" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -31,7 +33,7 @@
     <div class="bg-blob blob-b"></div>
 
     <header class="site-header" data-shared-shell="header">
-      <div class="container nav-wrap">
+      <nav class="container nav-wrap" aria-label="Primary navigation">
         <a class="logo" href="/index.html"><img src="/assets/img/kamon.svg" alt="Hojo Kamon" class="logo-icon" /></a>
         <button class="menu-toggle" type="button">Menu</button>
         <ul class="nav-links">
@@ -73,7 +75,7 @@
             </a>
           </li>
         </ul>
-      </div>
+      </nav>
     </header>
 
     <main class="container site-page">
@@ -93,7 +95,7 @@
       <section class="grid-3">
         <article class="card reveal">
           <span class="tag" data-i18n="p2_purpose_tag">Purpose</span>
-          <h3 data-i18n="p2_purpose_title">Repository purpose</h3>
+          <h2 data-i18n="p2_purpose_title">Repository purpose</h2>
           <p data-i18n="p2_purpose_desc">A place to practice code patterns, workflow checks, and repeatable validation before applying selected approaches to larger projects.</p>
           <ul class="clean">
             <li>Safe space for experimentation</li>
@@ -105,7 +107,7 @@
 
         <article class="card reveal">
           <span class="tag" data-i18n="p2_practice_tag">Practice</span>
-          <h3 data-i18n="p2_practice_title">Development Workflow</h3>
+          <h2 data-i18n="p2_practice_title">Development Workflow</h2>
           <p data-i18n="p2_practice_desc">Uses a disciplined approach to changes with validation at each step, ensuring that any adopted pattern is production-ready before wider application.</p>
           <ul class="clean">
             <li>Write code and run lint checks</li>
@@ -117,7 +119,7 @@
 
         <article class="card reveal">
           <span class="tag" data-i18n="p2_results_tag">Practice scope</span>
-          <h3 data-i18n="p2_results_title">Practice scope</h3>
+          <h2 data-i18n="p2_results_title">Practice scope</h2>
           <p data-i18n="p2_results_desc">A practice repository for assignments, workflow checks, and repeatable validation. It does not publish measured production or performance outcomes.</p>
         </article>
       </section>
@@ -125,7 +127,7 @@
       <section class="grid-3">
         <article class="card reveal">
           <span class="tag" data-i18n="p2_focus_tag">Focus</span>
-          <h3 data-i18n="p2_focus_title">What gets practiced</h3>
+          <h2 data-i18n="p2_focus_title">What gets practiced</h2>
           <ul class="clean">
             <li>Frequent small commits with clear intent</li>
             <li>Validation-first updates and regressions checks</li>
@@ -135,7 +137,7 @@
         </article>
         <article class="card reveal">
           <span class="tag" data-i18n="p2_workflow_tag">Workflow</span>
-          <h3 data-i18n="p2_workflow_title">How changes are evaluated</h3>
+          <h2 data-i18n="p2_workflow_title">How changes are evaluated</h2>
           <ul class="clean">
             <li>Run lint and tests after every meaningful edit</li>
             <li>Keep changes scoped and reversible</li>
@@ -145,7 +147,7 @@
         </article>
         <article class="card reveal">
           <span class="tag" data-i18n="p2_outcome_tag">Outcome</span>
-          <h3 data-i18n="p2_outcome_title">Why it matters</h3>
+          <h2 data-i18n="p2_outcome_title">Why it matters</h2>
           <ul class="clean">
             <li>Improves confidence in release changes</li>
             <li>Reduces avoidable regressions</li>
@@ -249,22 +251,22 @@
       <div class="container footer-stack">
         <div class="footer-grid">
           <section class="footer-block">
-            <h4 class="footer-title" data-i18n="footer_personal_title">Personal Touch</h4>
+            <h2 class="footer-title" data-i18n="footer_personal_title">Personal Touch</h2>
             <p class="footer-text" data-i18n="footer_personal_text">"Small steps every day still move you forward." Current vibe: focused, calm, and building.</p>
           </section>
           <section class="footer-block">
-            <h4 class="footer-title" data-i18n="footer_metadata_title">Site Stack</h4>
+            <h2 class="footer-title" data-i18n="footer_metadata_title">Site Stack</h2>
             <p class="footer-text" data-i18n="footer_metadata_text">HTML, CSS, JavaScript, Node.js, React, TypeScript, PHP, and PostgreSQL.</p>
           </section>
           <section class="footer-block">
-            <h4 class="footer-title" data-i18n="footer_updates_title">Recent Updates</h4>
+            <h2 class="footer-title" data-i18n="footer_updates_title">Recent Updates</h2>
             <ul class="footer-links">
               <li><a href="/updates.html" data-i18n="footer_updates_link1">See Recent Changes</a></li>
               <li><a href="/projects.html" data-i18n="footer_updates_link2">View Public Repositories</a></li>
             </ul>
           </section>
           <section class="footer-block">
-            <h4 class="footer-title" data-i18n="footer_legal_title">Privacy &amp; Transparency</h4>
+            <h2 class="footer-title" data-i18n="footer_legal_title">Privacy &amp; Transparency</h2>
             <ul class="footer-links">
               <li><a href="/privacy.html" data-i18n="footer_legal_privacy">Privacy Information</a></li>
               <li><a href="https://github.com/Kage4Kyatto/portfolio" target="_blank" rel="noopener noreferrer" data-i18n="footer_legal_source">Source Code</a></li>
@@ -276,7 +278,7 @@
       </div>
     </footer>
 
-    <script defer src="/assets/js/core/main.js?v=20261210d"></script>
+    <script defer src="/assets/js/core/main.js?v=20261216a"></script>
   </body>
 </html>
 

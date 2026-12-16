@@ -12,12 +12,12 @@
     <meta property="og:description" content="Practical lessons from using Node tests and Playwright to check a portfolio&#39;s forms, navigation, localization, and live updates." />
     <meta property="og:type" content="article" />
     <meta property="og:url" content="https://kage4kyatto.github.io/portfolio/blog/what-testing-taught-me/" />
-    <meta property="og:image" content="/assets/img/og-image.svg" />
+    <meta property="og:image" content="https://kage4kyatto.github.io/portfolio/assets/img/og-image.png" />
     <meta property="article:published_time" content="2026-12-10T12:00:00.000Z" />
     <meta property="article:author" content="Soeraj Balak" />
     <link rel="alternate" type="application/rss+xml" title="Soeraj Balak - Web Development Blog" href="/blog/feed.xml" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="stylesheet" href="/assets/css/styles.css?v=20261210c" />
+    <link rel="stylesheet" href="/assets/css/styles.css?v=20261216b" />
     <link rel="stylesheet" href="/assets/css/blog.css?v=20261210a" />
     <meta name="last-updated" content="2026-12-10" />
   </head>
@@ -25,7 +25,7 @@
 
 
     <header class="site-header" data-shared-shell="header">
-      <div class="container nav-wrap">
+      <nav class="container nav-wrap" aria-label="Primary navigation">
         <a class="logo" href="/index.html"><img src="/assets/img/kamon.svg" alt="Hojo Kamon" class="logo-icon" /></a>
         <button class="menu-toggle" type="button">Menu</button>
         <ul class="nav-links">
@@ -67,7 +67,7 @@
             </a>
           </li>
         </ul>
-      </div>
+      </nav>
     </header>
 
     <main id="main-content" class="container site-page">
@@ -152,22 +152,22 @@ await expect(page.getByRole(&quot;link&quot;, { name: /back to projects/i })).to
       <div class="container footer-stack">
         <div class="footer-grid">
           <section class="footer-block">
-            <h4 class="footer-title" data-i18n="footer_personal_title">Personal Touch</h4>
+            <h2 class="footer-title" data-i18n="footer_personal_title">Personal Touch</h2>
             <p class="footer-text" data-i18n="footer_personal_text">"Small steps every day still move you forward." Current vibe: focused, calm, and building.</p>
           </section>
           <section class="footer-block">
-            <h4 class="footer-title" data-i18n="footer_metadata_title">Site Stack</h4>
+            <h2 class="footer-title" data-i18n="footer_metadata_title">Site Stack</h2>
             <p class="footer-text" data-i18n="footer_metadata_text">HTML, CSS, JavaScript, Node.js, React, TypeScript, PHP, and PostgreSQL.</p>
           </section>
           <section class="footer-block">
-            <h4 class="footer-title" data-i18n="footer_updates_title">Recent Updates</h4>
+            <h2 class="footer-title" data-i18n="footer_updates_title">Recent Updates</h2>
             <ul class="footer-links">
               <li><a href="/updates.html" data-i18n="footer_updates_link1">See Recent Changes</a></li>
               <li><a href="/projects.html" data-i18n="footer_updates_link2">View Public Repositories</a></li>
             </ul>
           </section>
           <section class="footer-block">
-            <h4 class="footer-title" data-i18n="footer_legal_title">Privacy &amp; Transparency</h4>
+            <h2 class="footer-title" data-i18n="footer_legal_title">Privacy &amp; Transparency</h2>
             <ul class="footer-links">
               <li><a href="/privacy.html" data-i18n="footer_legal_privacy">Privacy Information</a></li>
               <li><a href="https://github.com/Kage4Kyatto/portfolio" target="_blank" rel="noopener noreferrer" data-i18n="footer_legal_source">Source Code</a></li>
@@ -182,6 +182,6 @@ await expect(page.getByRole(&quot;link&quot;, { name: /back to projects/i })).to
 
 
 
-    <script defer src="/assets/js/core/main.js?v=20261210d"></script>
+    <script defer src="/assets/js/core/main.js?v=20261216a"></script>
   </body>
 </html>

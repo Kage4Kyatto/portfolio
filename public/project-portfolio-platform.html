@@ -10,9 +10,11 @@
     <meta property="og:title" content="Portfolio Website Platform | Project" />
     <meta property="og:description" content="Technical breakdown of the portfolio platform, its architecture, and implemented features." />
     <meta property="og:url" content="https://kage4kyatto.github.io/portfolio/project-portfolio-platform.html" />
+    <meta property="og:image" content="https://kage4kyatto.github.io/portfolio/assets/img/og-image.png" />
+    <meta name="twitter:image" content="https://kage4kyatto.github.io/portfolio/assets/img/og-image.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preload" href="/assets/css/styles.css?v=20261210c" as="style" />
-    <link rel="stylesheet" href="/assets/css/styles.css?v=20261210c" />
+    <link rel="preload" href="/assets/css/styles.css?v=20261216b" as="style" />
+    <link rel="stylesheet" href="/assets/css/styles.css?v=20261216b" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -31,7 +33,7 @@
     <div class="bg-blob blob-b"></div>
 
     <header class="site-header" data-shared-shell="header">
-      <div class="container nav-wrap">
+      <nav class="container nav-wrap" aria-label="Primary navigation">
         <a class="logo" href="/index.html"><img src="/assets/img/kamon.svg" alt="Hojo Kamon" class="logo-icon" /></a>
         <button class="menu-toggle" type="button">Menu</button>
         <ul class="nav-links">
@@ -73,7 +75,7 @@
             </a>
           </li>
         </ul>
-      </div>
+      </nav>
     </header>
 
     <main class="container site-page">
@@ -93,7 +95,7 @@
       <section class="grid-3">
         <article class="card reveal">
           <span class="tag" data-i18n="p1_challenge_tag">Challenge</span>
-          <h3 data-i18n="p1_challenge_title">The Problem</h3>
+          <h2 data-i18n="p1_challenge_title">The Problem</h2>
           <p data-i18n="p1_challenge_desc">Building a portfolio that demonstrates full-stack capabilities while remaining secure, maintainable, and showcasing best practices in modern web development.</p>
           <ul class="clean">
             <li data-i18n="p1_challenge_item1">Needed multi-layer security (authentication, rate limiting, XSS prevention)</li>
@@ -105,7 +107,7 @@
 
         <article class="card reveal">
           <span class="tag" data-i18n="p1_solution_tag">Solution</span>
-          <h3 data-i18n="p1_solution_title">The Approach</h3>
+          <h2 data-i18n="p1_solution_title">The Approach</h2>
           <p data-i18n="p1_solution_desc">A polyglot architecture combining static content delivery with protected API endpoints, layered security middleware, and comprehensive monitoring.</p>
           <ul class="clean">
             <li data-i18n="p1_solution_item1">Express server with Helmet security headers</li>
@@ -117,7 +119,7 @@
 
         <article class="card reveal">
           <span class="tag" data-i18n="p1_results_tag">Verified scope</span>
-          <h3 data-i18n="p1_results_title">Implemented capabilities</h3>
+          <h2 data-i18n="p1_results_title">Implemented capabilities</h2>
           <ul class="clean">
             <li data-i18n="p1_results_item1">Security and URL trust boundaries have dedicated regression tests</li>
             <li data-i18n="p1_results_item2">Automated checks cover API, browser, and localization behavior</li>
@@ -130,7 +132,7 @@
       <section class="grid-3">
         <article class="card reveal">
           <span class="tag" data-i18n="p1_stack_tag">Stack</span>
-          <h3 data-i18n="p1_stack_title">Core technologies</h3>
+          <h2 data-i18n="p1_stack_title">Core technologies</h2>
           <ul class="clean">
             <li>Frontend: HTML, CSS, JavaScript</li>
             <li>Backend: Node.js and Express</li>
@@ -140,17 +142,17 @@
         </article>
         <article class="card reveal">
           <span class="tag" data-i18n="p1_highlights_tag">Highlights</span>
-          <h3 data-i18n="p1_highlights_title">Key implementations</h3>
+          <h2 data-i18n="p1_highlights_title">Key implementations</h2>
           <ul class="clean">
             <li>Host-aware robots and sitemap generation</li>
             <li>Protected admin page with credential checks</li>
             <li>Contact form with fallback endpoint strategy</li>
-            <li>Message persistence in local JSON store</li>
+            <li>Message persistence with PostgreSQL in production</li>
           </ul>
         </article>
         <article class="card reveal">
           <span class="tag" data-i18n="p1_quality_tag">Quality</span>
-          <h3 data-i18n="p1_quality_title">Stability approach</h3>
+          <h2 data-i18n="p1_quality_title">Stability approach</h2>
           <ul class="clean">
             <li>Node syntax lint checks</li>
             <li>API tests for health and validation</li>
@@ -186,7 +188,6 @@
             <li><strong>Admin Dashboard:</strong> Real-time analytics and message management</li>
             <li><strong>Contact API:</strong> Form submission with validation and persistence</li>
             <li><strong>Blog System:</strong> Dynamic post management with pagination</li>
-            <li><strong>Dark Mode:</strong> Client-side theme toggle with localStorage</li>
             <li><strong>Notifications:</strong> Toast system with accessibility support</li>
           </ul>
         </article>
@@ -260,22 +261,22 @@
       <div class="container footer-stack">
         <div class="footer-grid">
           <section class="footer-block">
-            <h4 class="footer-title" data-i18n="footer_personal_title">Personal Touch</h4>
+            <h2 class="footer-title" data-i18n="footer_personal_title">Personal Touch</h2>
             <p class="footer-text" data-i18n="footer_personal_text">"Small steps every day still move you forward." Current vibe: focused, calm, and building.</p>
           </section>
           <section class="footer-block">
-            <h4 class="footer-title" data-i18n="footer_metadata_title">Site Stack</h4>
+            <h2 class="footer-title" data-i18n="footer_metadata_title">Site Stack</h2>
             <p class="footer-text" data-i18n="footer_metadata_text">HTML, CSS, JavaScript, Node.js, React, TypeScript, PHP, and PostgreSQL.</p>
           </section>
           <section class="footer-block">
-            <h4 class="footer-title" data-i18n="footer_updates_title">Recent Updates</h4>
+            <h2 class="footer-title" data-i18n="footer_updates_title">Recent Updates</h2>
             <ul class="footer-links">
               <li><a href="/updates.html" data-i18n="footer_updates_link1">See Recent Changes</a></li>
               <li><a href="/projects.html" data-i18n="footer_updates_link2">View Public Repositories</a></li>
             </ul>
           </section>
           <section class="footer-block">
-            <h4 class="footer-title" data-i18n="footer_legal_title">Privacy &amp; Transparency</h4>
+            <h2 class="footer-title" data-i18n="footer_legal_title">Privacy &amp; Transparency</h2>
             <ul class="footer-links">
               <li><a href="/privacy.html" data-i18n="footer_legal_privacy">Privacy Information</a></li>
               <li><a href="https://github.com/Kage4Kyatto/portfolio" target="_blank" rel="noopener noreferrer" data-i18n="footer_legal_source">Source Code</a></li>
@@ -287,7 +288,7 @@
       </div>
     </footer>
 
-    <script defer src="/assets/js/core/main.js?v=20261210d"></script>
+    <script defer src="/assets/js/core/main.js?v=20261216a"></script>
   </body>
 </html>
 

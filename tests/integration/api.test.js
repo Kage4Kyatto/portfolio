@@ -108,7 +108,7 @@ test("POST /api/contact honors idempotency key for duplicate submissions", async
 
 test("POST /api/contact stores the submitted message", async () => {
   const payload = {
-    name: "Stored User",
+    name: "Zoë O’Connor",
     email: "stored@example.com",
     subject: "Storage check",
     message: "Verifying the contact flow persists data."

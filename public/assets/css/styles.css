@@ -402,7 +402,7 @@ body.home-page:not(.splash-complete) .site-footer {
   padding: 0;
 }
 
-@media (min-width: 901px) {
+@media (min-width: 1101px) {
   .site-header {
     background: transparent;
     border-bottom-color: transparent;
@@ -438,22 +438,6 @@ body.home-page:not(.splash-complete) .site-footer {
     transform: none;
   }
 
-  .site-header .nav-links > li:not(.lang-toggle) {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transform: translateX(10px);
-    transition: opacity 0.18s ease, transform 0.2s ease, visibility 0s linear 0.2s;
-  }
-
-  .site-header:hover .nav-links > li:not(.lang-toggle),
-  .site-header:focus-within .nav-links > li:not(.lang-toggle) {
-    transform: translateX(0);
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    transition: opacity 0.2s ease, transform 0.2s ease;
-  }
 }
 
 .nav-links a {
@@ -919,6 +903,11 @@ main {
   padding: 24px 24px 20px;
 }
 
+.hero-panel h2 {
+  font-size: 1.17em;
+  margin-block: 1em;
+}
+
 .hero-panel::before,
 .card::before,
 .page-panel::before {
@@ -1063,9 +1052,9 @@ main {
   background: rgba(15, 23, 42, 0.22);
 }
 
-.about-page .card h3,
-.projects-page .card h3,
-.contact-page .card h3 {
+.about-page .card :is(h2, h3),
+.projects-page .card :is(h2, h3),
+.contact-page .card :is(h2, h3) {
   margin-top: 12px;
   margin-bottom: 12px;
 }
@@ -1374,11 +1363,21 @@ main {
   background: linear-gradient(135deg, rgba(125, 211, 252, 0.3), rgba(59, 130, 246, 0.18));
 }
 
-.card h3 {
+.card :is(h2, h3) {
   margin-top: 10px;
   margin-bottom: 10px;
   color: #e2e8f0;
   font-weight: 600;
+  font-size: 1.17em;
+}
+
+.card h3 a {
+  color: inherit;
+}
+
+.card h3 a:hover,
+.card h3 a:focus-visible {
+  color: var(--brand-strong);
 }
 
 .card p {
@@ -2041,6 +2040,12 @@ textarea:focus-visible.input-error {
     justify-self: start;
   }
 
+  .stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 1100px) {
   .menu-toggle {
     display: inline-block;
   }
@@ -2107,9 +2112,6 @@ textarea:focus-visible.input-error {
     display: flex;
   }
 
-  .stats {
-    grid-template-columns: 1fr;
-  }
 }
 
 @media (max-width: 1180px) {
@@ -2225,7 +2227,7 @@ textarea:focus-visible.input-error {
     padding-top: 18px;
   }
 
-  .card h3 {
+  .card :is(h2, h3) {
     font-size: 1.05rem;
     line-height: 1.35;
   }

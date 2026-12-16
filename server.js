@@ -206,6 +206,10 @@ const renderSeoMetadata = (html, canonicalPath) => {
     /(<meta\s+property=["']og:url["']\s+content=["'])[^"']+(["']\s*\/?>)/i,
     `$1${canonicalUrl}$2`
   );
+  rendered = rendered.replace(
+    /(<meta\s+(?:property|name)=["'](?:og:image|twitter:image)["']\s+content=["'])https:\/\/kage4kyatto\.github\.io\/portfolio(\/assets\/img\/og-image\.png)(["'])/gi,
+    (match, prefix, assetPath, suffix) => `${prefix}${new URL(assetPath, canonicalSiteBaseUrl).toString()}${suffix}`
+  );
 
   const githubPagesBase = "https://kage4kyatto.github.io/portfolio";
   rendered = rendered.replace(
