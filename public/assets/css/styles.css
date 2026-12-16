@@ -55,8 +55,8 @@ body {
   font-family: "Inter", "Segoe UI", sans-serif;
   color: var(--ink);
   background:
-    radial-gradient(circle at 20% 0%, rgba(96, 165, 250, 0.08), transparent 24%),
-    radial-gradient(circle at 90% 10%, rgba(56, 189, 248, 0.06), transparent 22%),
+    radial-gradient(ellipse at 12% 4%, rgba(96, 165, 250, 0.12), transparent 34%),
+    radial-gradient(ellipse at 92% 18%, rgba(56, 189, 248, 0.08), transparent 30%),
     linear-gradient(180deg, #030712 0%, #0b1120 42%, #020617 100%);
   min-height: 100vh;
   line-height: 1.7;
@@ -255,7 +255,7 @@ body.home-page:not(.splash-complete) .site-footer {
 
 .container {
   width: 100%;
-  max-width: none;
+  max-width: 1440px;
   padding-left: clamp(14px, 2.2vw, 36px);
   padding-right: clamp(14px, 2.2vw, 36px);
   margin: 0 auto;
@@ -265,9 +265,10 @@ body.home-page:not(.splash-complete) .site-footer {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgba(2, 6, 23, 0.9);
-  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.02);
+  background: rgba(2, 6, 23, 0.72);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  box-shadow: 0 12px 32px rgba(2, 6, 23, 0.12);
+  backdrop-filter: blur(18px) saturate(140%);
 }
 
 .nav-wrap {
@@ -404,9 +405,9 @@ body.home-page:not(.splash-complete) .site-footer {
 
 @media (min-width: 1101px) {
   .site-header {
-    background: transparent;
-    border-bottom-color: transparent;
-    box-shadow: none;
+    background: rgba(2, 6, 23, 0.62);
+    border-bottom-color: rgba(148, 163, 184, 0.1);
+    box-shadow: 0 12px 32px rgba(2, 6, 23, 0.12);
     transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-bottom-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
@@ -425,7 +426,7 @@ body.home-page:not(.splash-complete) .site-footer {
 
   .site-header:hover,
   .site-header:focus-within {
-    background: rgba(2, 6, 23, 0.9);
+    background: rgba(2, 6, 23, 0.88);
     border-bottom-color: rgba(148, 163, 184, 0.12);
     box-shadow: 0 1px 0 rgba(255, 255, 255, 0.02);
   }
@@ -677,7 +678,7 @@ body.home-page.splash-complete .site-footer {
 }
 
 main {
-  padding: 84px 0 120px;
+  padding: 68px 0 104px;
 }
 
 .site-page {
@@ -740,10 +741,12 @@ main {
 .page-update-note {
   display: inline-flex;
   align-self: flex-start;
+  justify-self: start;
   align-items: center;
   gap: 8px;
-  margin: 0 0 18px;
-  padding: 0.48rem 0.85rem;
+  max-width: 100%;
+  margin: 0 0 8px;
+  padding: 0.42rem 0.75rem;
   border: 1px solid rgba(125, 211, 252, 0.24);
   border-radius: 999px;
   background: linear-gradient(135deg, rgba(8, 15, 30, 0.94), rgba(15, 23, 42, 0.78));
@@ -757,14 +760,14 @@ main {
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.65fr);
   gap: 48px;
   align-items: center;
 }
 
 .hero h1 {
   font-family: "Inter", "Segoe UI", sans-serif;
-  font-size: clamp(3rem, 7vw, 5.4rem);
+  font-size: clamp(2.8rem, 6.2vw, 5rem);
   line-height: 0.92;
   letter-spacing: -0.05em;
   font-weight: 700;
@@ -886,12 +889,12 @@ main {
 .hero-panel,
 .card,
 .page-panel {
-  background: transparent;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
-  border-radius: 0;
-  box-shadow: none;
-  backdrop-filter: none;
-  transition: transform 0.24s ease, border-color 0.24s ease;
+  background: linear-gradient(145deg, rgba(15, 23, 42, 0.74), rgba(8, 15, 30, 0.56));
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 20px;
+  box-shadow: 0 18px 42px rgba(2, 6, 23, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  backdrop-filter: blur(12px);
+  transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
   position: relative;
   overflow: hidden;
   min-height: 220px;
@@ -913,17 +916,19 @@ main {
 .page-panel::before {
   content: "";
   position: absolute;
-  inset: 0 auto 0 0;
+  inset: 18px auto 18px 0;
   width: 2px;
-  background: linear-gradient(180deg, rgba(125, 211, 252, 0.9), rgba(59, 130, 246, 0.12));
-  opacity: 0.9;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(125, 211, 252, 0.72), rgba(59, 130, 246, 0.08));
+  opacity: 0.72;
 }
 
 .hero-panel:hover,
 .card:hover,
 .page-panel:hover {
-  transform: translateY(-2px);
-  border-color: rgba(125, 211, 252, 0.26);
+  transform: translateY(-4px);
+  border-color: rgba(125, 211, 252, 0.32);
+  box-shadow: 0 24px 48px rgba(2, 6, 23, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .grid-3 {
@@ -945,16 +950,19 @@ main {
   text-align: center;
   padding: 24px;
   min-height: 220px;
-  background: rgba(15, 23, 42, 0.25);
-  border-radius: 4px;
-  border-left: 2px solid rgba(220, 38, 38, 0.3);
-  transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+  background: linear-gradient(145deg, rgba(15, 23, 42, 0.66), rgba(8, 15, 30, 0.42));
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 20px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
   will-change: transform;
 }
 
 .icon-card:hover {
-  background: rgba(15, 23, 42, 0.35);
-  border-left-color: rgba(74, 222, 128, 0.6);
+  background: linear-gradient(145deg, rgba(21, 36, 61, 0.82), rgba(8, 15, 30, 0.58));
+  border-color: rgba(125, 211, 252, 0.3);
+  box-shadow: 0 20px 42px rgba(2, 6, 23, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transform: translateY(-4px);
 }
 
 .icon-img {
@@ -1409,32 +1417,49 @@ main {
 
 .btn {
   text-decoration: none;
-  border: 0;
-  display: inline-block;
-  border-radius: 0;
-  padding: 0;
+  border: 1px solid rgba(125, 211, 252, 0.24);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border-radius: 999px;
+  padding: 10px 17px;
+  background: rgba(15, 23, 42, 0.56);
+  color: #dbeafe;
   font-family: "Inter", "Segoe UI", sans-serif;
-  font-size: 0.72rem;
+  font-size: 0.74rem;
+  font-weight: 650;
   text-transform: uppercase;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
   cursor: pointer;
-  transition: color 0.2s ease, opacity 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .btn.primary {
-  color: #dbeafe;
+  color: #f0f9ff;
+  border-color: rgba(125, 211, 252, 0.48);
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.26), rgba(59, 130, 246, 0.2));
+  box-shadow: 0 10px 24px rgba(2, 132, 199, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .btn.primary:hover {
-  opacity: 0.8;
+  color: #ffffff;
+  border-color: rgba(125, 211, 252, 0.76);
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.36), rgba(59, 130, 246, 0.28));
+  box-shadow: 0 14px 28px rgba(2, 132, 199, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transform: translateY(-2px);
 }
 
 .btn.secondary {
-  color: #7dd3fc;
+  color: #a5e8ff;
+  background: rgba(15, 23, 42, 0.32);
 }
 
 .btn.secondary:hover {
-  opacity: 0.8;
+  color: #ffffff;
+  border-color: rgba(125, 211, 252, 0.5);
+  background: rgba(15, 23, 42, 0.72);
+  transform: translateY(-2px);
 }
 
 .project-back-nav {
