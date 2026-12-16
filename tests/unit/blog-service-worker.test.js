@@ -47,3 +47,43 @@ test("blog requests use fresh network data while static data remains available o
   });
   assert.equal((await response).status, 200);
 });
+
+test("GitHub commit feed reports network failure instead of returning cached commits", async () => {
+  const handlers = {};
+  const cachedResponse = { status: 200 };
+  let offline = false;
+  let cacheReads = 0;
+  const source = fs.readFileSync(path.join(__dirname, "../../public/service-worker.js"), "utf8");
+  vm.runInNewContext(source, {
+    URL,
+    self: {
+      location: { origin: "https://example.com" },
+      addEventListener: (name, handler) => { handlers[name] = handler; }
+    },
+    fetch: async () => {
+      if (offline) {
+        throw new Error("Offline");
+      }
+      return cachedResponse;
+    },
+    caches: {
+      match: async () => { cacheReads += 1; return cachedResponse; },
+      open: async () => ({ put: async () => {} })
+    }
+  });
+
+  const request = {
+    method: "GET",
+    url: "https://api.github.com/repos/Kage4Kyatto/portfolio/commits?per_page=5"
+  };
+  const getResponse = () => {
+    let response;
+    handlers.fetch({ request, respondWith: (promise) => { response = promise; } });
+    return response;
+  };
+
+  assert.equal(await getResponse(), cachedResponse);
+  offline = true;
+  await assert.rejects(getResponse(), /Offline/);
+  assert.equal(cacheReads, 0);
+});

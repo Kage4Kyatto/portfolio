@@ -103,6 +103,9 @@ test.beforeEach(async ({ page }) => {
     const originalFetch = window.fetch.bind(window);
     window.fetch = (input, options) => {
       if (String(input).startsWith("https://api.github.com/repos/Kage4Kyatto/portfolio/commits")) {
+        if (localStorage.getItem("portfolio.test.commit-feed-error") === "true") {
+          return Promise.reject(new Error("GitHub unavailable"));
+        }
         return Promise.resolve(new Response(localStorage.getItem(storageKey) || "[]", {
           status: 200,
           headers: { "content-type": "application/json" }
@@ -371,6 +374,39 @@ test("updates page revalidates a fresh cached feed on entry", async ({ page }) =
   })).toHaveCount(0);
 });
 
+test("updates page marks saved commits as stale when GitHub is unavailable", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("portfolio.locale", "en");
+    localStorage.setItem("portfolio.test.commit-feed-error", "true");
+    localStorage.setItem("portfolio.commit-feed.v1", JSON.stringify({
+      cachedAt: 1,
+      commits: [{
+        sha: "1234567812345678123456781234567812345678",
+        title: "Previously cached commit",
+        date: "2026-12-09T12:00:00Z"
+      }]
+    }));
+  });
+  await page.goto("/updates.html");
+
+  await expect(page.locator("#recent-commits").getByRole("link", { name: "Previously cached commit" })).toBeVisible();
+  await expect(page.locator("#recent-commits-status")).toContainText("Showing saved commits");
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("portfolio.commit-feed.v1")).cachedAt)).toBe(1);
+});
+
+test("updates page shows an error when GitHub is unavailable without saved commits", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("portfolio.locale", "en");
+    localStorage.setItem("portfolio.test.commit-feed-error", "true");
+    localStorage.removeItem("portfolio.commit-feed.v1");
+  });
+  await page.goto("/updates.html");
+
+  await expect(page.locator("#recent-commits-status")).toContainText("Couldn't load the latest commits.");
+  await expect(page.locator("#recent-commits .card")).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem("portfolio.commit-feed.v1"))).toBeNull();
+});
+
 test("updates page automatically refreshes commits while open", async ({ page }) => {
   await page.clock.install({ time: new Date("2026-12-10T12:00:00Z") });
   await mockLatestCommits(page, [{
@@ -447,6 +483,48 @@ test("blog index supports featured articles, search, and category filters", asyn
 
   await page.getByLabel("Category").selectOption("Publishing");
   await expect(page.getByRole("link", { name: "Sitemaps and RSS: Two Paths to New Content" })).toBeVisible();
+});
+
+test("blog keeps its error message when translations load late or the filters change", async ({ page }) => {
+  let releaseTranslations;
+  const translationsReady = new Promise((resolve) => { releaseTranslations = resolve; });
+  await page.addInitScript(() => localStorage.setItem("portfolio.locale", "en"));
+  await page.route("**/assets/i18n/en.json", async (route) => {
+    await translationsReady;
+    await route.continue();
+  });
+  await page.route("**/api/blog/posts?*", (route) => route.fulfill({ status: 503 }));
+  await page.route("**/blog/blog-posts.json", (route) => route.fulfill({ status: 503 }));
+
+  await page.goto("/blog/", { waitUntil: "domcontentloaded" });
+  const error = page.locator("#blog-posts .blog-state-error");
+  await expect(error).toContainText("Articles could not be loaded.");
+  const translationResponse = page.waitForResponse("**/assets/i18n/en.json");
+  releaseTranslations();
+  await translationResponse;
+  await page.waitForFunction(() => Boolean(window.portfolioLocaleData?.dictionary?.blog_error));
+  await page.getByRole("searchbox", { name: "Search articles" }).fill("test");
+  await expect(error).toContainText("Articles could not be loaded.");
+  await expect(page.locator("#blog-results-summary")).toBeEmpty();
+
+  await selectLocale(page, "nl");
+  await expect(error).toContainText("Artikelen konden niet worden geladen.");
+});
+
+test("blog keeps its loading state when filters change before posts arrive", async ({ page }) => {
+  let releasePosts;
+  const postsReady = new Promise((resolve) => { releasePosts = resolve; });
+  await page.route("**/api/blog/posts?*", async (route) => {
+    await postsReady;
+    await route.fulfill({ json: { success: true, posts: [], total: 0 } });
+  });
+
+  await page.goto("/blog/", { waitUntil: "domcontentloaded" });
+  await page.getByRole("searchbox", { name: "Search articles" }).fill("test");
+  await expect(page.locator("#blog-posts")).toContainText("Loading articles");
+  await expect(page.locator("#blog-results-summary")).toBeEmpty();
+  releasePosts();
+  await expect(page.locator("#blog-posts")).toContainText("No articles have been published yet.");
 });
 
 test("blog search and categories include articles beyond the first API page", async ({ page }) => {

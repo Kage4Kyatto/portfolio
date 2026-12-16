@@ -20,6 +20,7 @@ let localeState = window.portfolioLocaleData || {};
 let activeLocale = localeState.locale || localStorage.getItem("portfolio.locale") || "en";
 let translations = localeState.dictionary || {};
 let allBlogPosts = [];
+let blogLoadState = "loading";
 
 const translate = (key, fallback) => translations[key] || fallback;
 
@@ -124,6 +125,19 @@ const renderBlogPosts = () => {
     return;
   }
 
+  if (blogLoadState !== "ready") {
+    renderFeaturedPost(null);
+    if (blogResultsSummary) {
+      blogResultsSummary.textContent = "";
+    }
+    const isError = blogLoadState === "error";
+    const message = isError
+      ? translate("blog_error", "Articles could not be loaded. Please try again later.")
+      : translate("blog_loading", "Loading articles...");
+    blogPostsContainer.innerHTML = `<div class="blog-state"><p class="blog-state-text${isError ? " blog-state-error" : ""}">${escapeBlogText(message)}</p></div>`;
+    return;
+  }
+
   const searchTerm = String(blogSearchInput?.value || "").trim().toLocaleLowerCase(activeLocale);
   const selectedCategory = blogCategorySelect?.value || "";
   const isFiltering = Boolean(searchTerm || selectedCategory);
@@ -216,17 +230,13 @@ const loadBlogPosts = async () => {
     allBlogPosts = (await fetchBlogPosts())
       .filter((post) => post && /^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(String(post.slug || "")))
       .sort((left, right) => Date.parse(right.published_date) - Date.parse(left.published_date));
+    blogLoadState = "ready";
     populateCategories();
     renderBlogPosts();
   } catch (error) {
     console.error(error);
-    if (blogPostsContainer) {
-      blogPostsContainer.innerHTML = `
-        <div class="blog-state">
-          <p class="blog-state-text blog-state-error">${escapeBlogText(translate("blog_error", "Articles could not be loaded. Please try again later."))}</p>
-        </div>
-      `;
-    }
+    blogLoadState = "error";
+    renderBlogPosts();
   }
 };
 
@@ -236,8 +246,11 @@ const loadLocaleDictionary = async (locale) => {
     if (!response.ok) {
       return;
     }
-    translations = await response.json();
-    activeLocale = locale;
+    const dictionary = await response.json();
+    if (locale !== activeLocale) {
+      return;
+    }
+    translations = dictionary;
     populateCategories();
     renderBlogPosts();
   } catch (error) {

@@ -44,6 +44,11 @@ self.addEventListener("fetch", (event) => {
 
   const requestUrl = new URL(event.request.url);
 
+  if (isLiveCommitFeedRequest(requestUrl)) {
+    event.respondWith(fetch(event.request));
+    return;
+  }
+
   if (requestUrl.origin === self.location.origin && requestUrl.pathname === "/api/blog/posts") {
     event.respondWith(fetch(event.request, { cache: "no-store" }));
     return;
@@ -70,7 +75,6 @@ self.addEventListener("fetch", (event) => {
   if (
     isLocaleRequest(requestUrl) ||
     isDynamicAssetRequest(requestUrl) ||
-    isLiveCommitFeedRequest(requestUrl) ||
     event.request.mode === "navigate"
   ) {
     event.respondWith(
