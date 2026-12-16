@@ -892,18 +892,6 @@ main {
   letter-spacing: 0.12em;
 }
 
-.my-page .my-page-overview .page-panel {
-  min-height: 0;
-}
-
-.my-page .personal-status .section-title,
-.my-page-overview-heading {
-  margin: 0 0 12px;
-  font-size: clamp(1.25rem, 2vw, 1.6rem);
-  line-height: 1.35;
-  letter-spacing: 0;
-}
-
 .lead {
   color: #94a3b8;
   font-size: 1rem;

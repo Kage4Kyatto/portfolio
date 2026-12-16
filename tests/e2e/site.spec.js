@@ -211,9 +211,25 @@ test("personal hub displays the owner's name clearly", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Soeraj" })).toBeVisible();
   await expect(page.getByRole("img", { name: "Portrait of Soeraj Balak" })).toHaveJSProperty("naturalWidth", 720);
   await expect(page.locator(".my-page-interests article")).toHaveCount(3);
+  await expect(page.locator('[data-i18n="my_card2_title"]')).toBeVisible();
+  await expect(page.locator('[data-i18n="my_card3_title"]')).toBeVisible();
   await expect(page.locator("main").getByRole("link", { name: "GitHub", exact: true })).toHaveCount(1);
   await expect(page.locator(".site-header a[href='https://github.com/Kage4Kyatto']")).toHaveCount(1);
   await expect(page.locator(".site-header a[href='https://guns.lol/shadow4cat']")).toHaveCount(1);
+});
+
+test("personal hub keeps its interests translated in every language", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("portfolio.locale", "en"));
+  await page.goto("/my-page");
+
+  for (const locale of Object.keys(LOCALE_LABELS)) {
+    if (locale !== "en") {
+      await selectLocale(page, locale);
+    }
+    const dictionary = require(`../../public/assets/i18n/${locale}.json`);
+    await expect(page.locator('[data-i18n="my_hobby1_desc"]')).toHaveText(dictionary.my_hobby1_desc);
+    await expect(page.locator('[data-i18n="my_card2_title"]')).toHaveText(dictionary.my_card2_title);
+  }
 });
 
 test("personal hub fits narrow and wide screens without horizontal overflow", async ({ page }) => {
