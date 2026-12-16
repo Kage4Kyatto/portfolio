@@ -145,8 +145,23 @@ test("production robots and sitemap use configured SITE_BASE_URL", async () => {
     assert.match(pageHtml, /<link rel="canonical" href="https:\/\/kage4kyatto\.github\.io\/project-portfolio-platform\.html"/);
     assert.match(pageHtml, /<meta property="og:url" content="https:\/\/kage4kyatto\.github\.io\/project-portfolio-platform\.html"/);
     assert.match(pageHtml, /<meta property="og:image" content="https:\/\/kage4kyatto\.github\.io\/assets\/img\/og-image\.png"/);
+    assert.match(pageHtml, /<meta name="twitter:card" content="summary_large_image"/);
+    assert.match(pageHtml, /<meta name="twitter:title" content="Portfolio Website Platform \| Project"/);
+    assert.match(pageHtml, /<meta name="twitter:description" content="Technical breakdown of the portfolio platform/);
+    assert.match(pageHtml, /<meta name="twitter:image" content="https:\/\/kage4kyatto\.github\.io\/assets\/img\/og-image\.png"/);
     assert.match(pageHtml, /"url": "https:\/\/kage4kyatto\.github\.io\/project-portfolio-platform\.html"/);
     assert.doesNotMatch(pageHtml, /malicious\.invalid/);
+
+    const blogResponse = await fetch(`http://127.0.0.1:${port}/blog/how-i-built-this-portfolio/`, {
+      headers: { Host: "malicious.invalid" }
+    });
+    const blogHtml = await blogResponse.text();
+    assert.equal(blogResponse.status, 200);
+    assert.match(blogHtml, /<meta name="twitter:card" content="summary_large_image"/);
+    assert.match(blogHtml, /<meta name="twitter:title" content="How I Built This Portfolio to Stay in Sync \| Soeraj Balak"/);
+    assert.match(blogHtml, /<meta name="twitter:description" content="How this portfolio uses reusable HTML templates/);
+    assert.match(blogHtml, /<meta name="twitter:image" content="https:\/\/kage4kyatto\.github\.io\/assets\/img\/og-image\.png"/);
+    assert.doesNotMatch(blogHtml, /malicious\.invalid/);
 
     for (const route of ["/my-page", "/my-page.html"]) {
       const myPageResponse = await fetch(`http://127.0.0.1:${port}${route}`);

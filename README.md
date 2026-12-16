@@ -1,6 +1,6 @@
 # Full-Stack Portfolio Website
 
-A production-oriented portfolio platform with a public multi-page frontend, secured admin dashboard, multilingual UX, and polyglot tooling (Node, PHP, Fastify, React, TypeScript, Python, Go, Rust).
+A multilingual portfolio website with a public multi-page frontend, blog, contact form, secured admin dashboard, and supporting full-stack tooling (Node, PHP, Fastify, React, TypeScript, Python, Go, and Rust).
 
 ## GitHub About
 

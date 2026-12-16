@@ -1,7 +1,7 @@
 {
   "name": "portfolio-fullstack-site",
   "version": "2.7.0",
-  "description": "Five-page portfolio website with Node.js backend",
+  "description": "Multilingual multi-page portfolio with blog, contact form, and Node.js backend",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
